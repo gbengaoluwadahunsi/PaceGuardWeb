@@ -87,8 +87,8 @@ PaceGuard works fully in local mode without Supabase. To enable accounts and sna
 2. Copy `.env.example` to `.env` and fill:
 
 ```env
-EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-key
 ```
 
 3. Run all migrations in the Supabase SQL editor:

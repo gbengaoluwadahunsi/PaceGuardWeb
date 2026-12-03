@@ -56,12 +56,10 @@ export default function Connect() {
 
   useEffect(() => {
     void loadDerivCredentials().then(({ token: savedToken, appId: savedAppId }) => {
-      const devToken = import.meta.env.DEV
-        ? import.meta.env.VITE_DERIV_DEMO_TOKEN || import.meta.env.EXPO_PUBLIC_DERIV_DEMO_TOKEN
-        : undefined;
-      const devAppId = import.meta.env.DEV
-        ? import.meta.env.VITE_DERIV_DEMO_APP_ID || import.meta.env.EXPO_PUBLIC_DERIV_DEMO_APP_ID
-        : undefined;
+      const devToken =
+        import.meta.env.VITE_DERIV_DEMO_TOKEN || import.meta.env.EXPO_PUBLIC_DERIV_DEMO_TOKEN;
+      const devAppId =
+        import.meta.env.VITE_DERIV_DEMO_APP_ID || import.meta.env.EXPO_PUBLIC_DERIV_DEMO_APP_ID;
       const t = savedToken || devToken;
       const a = savedAppId || devAppId;
       if (t) setToken(t);

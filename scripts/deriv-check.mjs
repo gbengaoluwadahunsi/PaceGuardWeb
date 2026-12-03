@@ -1,6 +1,7 @@
 // Read-only check of the Deriv Demo sync. Usage: npm run deriv:check (reads .env)
-const token = process.env.EXPO_PUBLIC_DERIV_DEMO_TOKEN, appId = process.env.EXPO_PUBLIC_DERIV_DEMO_APP_ID;
-if (!token || !appId) { console.log('Set EXPO_PUBLIC_DERIV_DEMO_TOKEN and EXPO_PUBLIC_DERIV_DEMO_APP_ID in .env'); process.exit(1); }
+const token = process.env.VITE_DERIV_DEMO_TOKEN ?? process.env.EXPO_PUBLIC_DERIV_DEMO_TOKEN;
+const appId = process.env.VITE_DERIV_DEMO_APP_ID ?? process.env.EXPO_PUBLIC_DERIV_DEMO_APP_ID;
+if (!token || !appId) { console.log('Set VITE_DERIV_DEMO_TOKEN and VITE_DERIV_DEMO_APP_ID in .env'); process.exit(1); }
 const headers = { Authorization: `Bearer ${token}`, Accept: 'application/json', 'Deriv-App-ID': appId };
 const base = 'https://api.derivws.com';
 const r1 = await fetch(base + '/trading/v1/options/accounts', { headers });
