@@ -65,4 +65,4 @@ Simulator / future Deriv adapter
 
 ## Demo scope
 
-The organizer walkthrough uses a labelled simulation of a Deriv-style demo, which Siow explicitly approved. Live Deriv **trade ingestion** (WebSocket/transaction mapping) is a production follow-up; the OAuth/connection layer and simulator path are implemented. No live account is required for the demo.
+The organizer walkthrough uses a labelled simulation of a Deriv-style demo, which Siow explicitly approved. The web app also supports a read-only live sync for a Deriv **Demo** Options account: it keeps the OTP WebSocket open and polls the closed-trade `profit_table` window, merging new closed trades. Server-side OAuth and normalised ingestion in `apps/api` remain the production path. No live account is required for the demo.

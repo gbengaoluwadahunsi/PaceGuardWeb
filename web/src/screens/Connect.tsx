@@ -6,6 +6,7 @@ import {
   FlaskConical,
   Link2,
   Play,
+  Radio,
   RefreshCw,
   Unplug,
 } from 'lucide-react';
@@ -45,6 +46,9 @@ export default function Connect() {
   const disconnectDeriv = useStore((x) => x.disconnectDeriv);
   const clearActivity = useStore((x) => x.clearActivity);
   const resetDemo = useStore((x) => x.resetDemo);
+  const derivLive = useStore((x) => x.derivLive);
+  const startDerivLive = useStore((x) => x.startDerivLive);
+  const stopDerivLive = useStore((x) => x.stopDerivLive);
 
   const [token, setToken] = useState('');
   const [appId, setAppId] = useState('');
@@ -138,6 +142,26 @@ export default function Connect() {
           ? `${current.platform === 'mt5' ? 'Deriv MT5' : 'Deriv'} demo · ${current.accountId}` +
             (current.platform !== 'mt5' ? ` (${money(current.balance, current.currency)})` : '')
           : 'No data loaded';
+  const liveOn =
+    derivLive.status === 'live' ||
+    derivLive.status === 'connecting' ||
+    derivLive.status === 'reconnecting';
+  const liveLabel =
+    derivLive.status === 'live'
+      ? 'Live sync'
+      : derivLive.status === 'connecting'
+        ? 'Connecting live…'
+        : derivLive.status === 'reconnecting'
+          ? 'Reconnecting live…'
+          : derivLive.status === 'error'
+            ? 'Live sync error'
+            : 'Live sync off';
+  const liveTone =
+    derivLive.status === 'live'
+      ? 'live'
+      : derivLive.status === 'error'
+        ? 'warn'
+        : 'neutral';
 
   return (
     <div>
@@ -153,11 +177,22 @@ export default function Connect() {
         <Row className="mt-2">
           <Chip label={s.trades.length ? `${s.trades.length} trades` : 'empty'} />
           <Chip label="Simulated and synced data are always labelled" />
+          {current && current.platform !== 'mt5' ? (
+            <Badge
+              label={liveLabel}
+              tone={liveTone}
+              dot={derivLive.status === 'live'}
+            />
+          ) : null}
         </Row>
         <Tiny className="mt-2">
           {current?.lastSyncedAt
             ? `Last synced ${fmtDateTime(current.lastSyncedAt)}`
             : 'PaceGuard never trades, executes or moves money.'}
+          {current && current.platform !== 'mt5' ? ` · ${liveLabel}` : ''}
+          {derivLive.status === 'error' && derivLive.detail
+            ? ` · ${derivLive.detail}`
+            : ''}
         </Tiny>
         <Row className="mt-3.5">
           {current && current.platform !== 'mt5' ? (
@@ -167,6 +202,23 @@ export default function Connect() {
               onClick={() => void connectDeriv()}
             >
               {busy ? 'Refreshing…' : 'Refresh trades'}
+            </Button>
+          ) : null}
+          {current && current.platform !== 'mt5' ? (
+            <Button
+              icon={Radio}
+              variant="secondary"
+              disabled={busy}
+              onClick={() => {
+                if (liveOn) {
+                  stopDerivLive();
+                  toast('Live sync paused. Use Refresh trades to update.');
+                } else {
+                  void startDerivLive();
+                }
+              }}
+            >
+              {liveOn ? 'Pause live sync' : 'Start live sync'}
             </Button>
           ) : null}
           <Button
@@ -232,8 +284,8 @@ export default function Connect() {
       <section className="mt-6">
         <Eyebrow>Deriv demo account</Eyebrow>
         <Small className="mt-1">
-          Read-only sync of closed trades from a Deriv Demo account. Credentials are saved locally
-          in this browser so you can refresh trades without re-entering them.
+          Read-only live sync of closed trades from a Deriv Demo account. New closed trades appear
+          automatically while this page is open. Credentials are saved locally in this browser.
         </Small>
         <Card className="mt-2">
           <div className="space-y-3">

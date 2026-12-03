@@ -25,7 +25,7 @@ Built for the **Codex Malaysia** demo at Deriv HQ on **18 December 2026**.
 
 - It does **not** place, block, or recommend trades.
 - It does **not** infer emotion, diagnose a condition, or predict outcomes.
-- It does **not** continuously monitor a live trading account. The stage walkthrough uses a labelled simulation; the optional sync imports **closed history** from a Deriv **Demo** account (real-money accounts are rejected) or an MT5 trade-history report. Live Deriv ingestion remains a production follow-up.
+- The stage walkthrough uses a labelled simulation. When a Deriv **Demo** Options account is connected, the browser holds a read-only WebSocket open and refreshes the **closed-trade window** every 20 seconds (and on new transactions), merging newly closed trades into the session. Real-money accounts are rejected; MT5 demo accounts use the history-report import. It still never places, blocks, or recommends trades.
 - It does **not** present simulated data as real; simulated trades are labelled.
 
 ## Quick start

@@ -26,10 +26,18 @@ import type {
   SimulatedScenario,
   Trade,
 } from '../types';
-import { clearDerivToken } from '../lib/deriv';
+import {
+  clearDerivToken,
+  loadDerivCredentials,
+  startDerivDemoStream,
+} from '../lib/deriv';
+import { mergeDerivTrades } from '../lib/derivMerge';
 import { goTo, sendDesktopNotification } from '../lib/desktopNotify';
 
 const KEY = 'paceguard:v1';
+
+let derivStreamStop: (() => void) | null = null;
+let derivStreamAccount: string | null = null;
 
 function clone<T>(x: T): T {
   return JSON.parse(JSON.stringify(x)) as T;
@@ -291,6 +299,16 @@ interface Store {
   state: AppState;
   hydrated: boolean;
   userId: string | null;
+  derivLive: {
+    status:
+      | 'idle'
+      | 'connecting'
+      | 'live'
+      | 'reconnecting'
+      | 'error'
+      | 'stopped';
+    detail?: string;
+  };
   init: () => Promise<void>;
   setUser: (userId: string | null) => Promise<void>;
   applyRemoteSnapshot: (
@@ -301,6 +319,9 @@ interface Store {
   reanalyze: () => void;
   runScenario: (name: 'escalation' | 'calm') => SimulatedScenario | null;
   loadDerivTrades: (account: DerivConnectionState, trades: Trade[]) => void;
+  ingestDerivTrades: (account: DerivConnectionState, trades: Trade[]) => void;
+  startDerivLive: () => Promise<void>;
+  stopDerivLive: () => void;
   disconnectDeriv: () => Promise<void>;
   clearActivity: () => void;
   resetDemo: () => void;
@@ -342,10 +363,12 @@ export const useStore = create<Store>()((set, get) => {
     state: blankState(),
     hydrated: false,
     userId: null,
+    derivLive: { status: 'idle' },
 
     init: async () => {
       const local = await loadLocal();
       set({ state: local ?? blankState(), hydrated: true });
+      void get().startDerivLive();
       if (!supabase) return;
       const { data } = await supabase.auth.getSession();
       const user = data.session?.user ?? null;
@@ -362,6 +385,7 @@ export const useStore = create<Store>()((set, get) => {
         set({ userId: null });
         const local = await loadLocal();
         if (local) set({ state: local });
+        void get().startDerivLive();
         return;
       }
       const { data, error } = await supabase
@@ -379,6 +403,7 @@ export const useStore = create<Store>()((set, get) => {
           startRealtime(userId, (next, updatedAt) =>
             get().applyRemoteSnapshot(next as Partial<AppState>, updatedAt)
           );
+          void get().startDerivLive();
           return;
         }
       }
@@ -387,6 +412,7 @@ export const useStore = create<Store>()((set, get) => {
       startRealtime(userId, (next, updatedAt) =>
         get().applyRemoteSnapshot(next as Partial<AppState>, updatedAt)
       );
+      void get().startDerivLive();
     },
 
     applyRemoteSnapshot: (remote, updatedAt) => {
@@ -400,6 +426,7 @@ export const useStore = create<Store>()((set, get) => {
       const merged = hydrate(remote);
       set({ state: merged });
       void AsyncStorage.setItem(KEY, JSON.stringify(merged));
+      void get().startDerivLive();
     },
 
     signOut: async () => {
@@ -414,6 +441,7 @@ export const useStore = create<Store>()((set, get) => {
     },
 
     runScenario: (name) => {
+      get().stopDerivLive();
       let sim: SimulatedScenario | null = null;
       mutate((s) => {
         const result = generate(name, { seed: s.simulator.seed || SEED });
@@ -461,9 +489,77 @@ export const useStore = create<Store>()((set, get) => {
         }
         reanalyzeState(s);
       });
+      get().stopDerivLive();
+      if (account.platform !== 'mt5') {
+        void get().startDerivLive();
+      }
+    },
+
+    ingestDerivTrades: (account, incomingTrades) => {
+      const current = get().state;
+      if (current.deriv && current.deriv.accountId !== account.accountId) {
+        return;
+      }
+      const known = new Set(current.trades.map((trade) => trade.id));
+      const hasNew = incomingTrades.some((trade) => !known.has(trade.id));
+      if (!hasNew && current.deriv) return;
+
+      mutate((s) => {
+        if (s.deriv && s.deriv.accountId !== account.accountId) return;
+        const merged = mergeDerivTrades(
+          s.trades,
+          incomingTrades,
+          account.accountId
+        );
+        s.trades = merged;
+        s.sessions = deriveSessions(merged);
+        s.deriv = { ...(s.deriv ?? account), ...account };
+        if (account.currency) s.profile.currency = account.currency;
+        s.simulator.scenario = null;
+        s.simulator.lastRun = null;
+        reanalyzeState(s);
+      });
+    },
+
+    startDerivLive: async () => {
+      const conn = get().state.deriv;
+      if (!conn || conn.platform === 'mt5') {
+        if (derivStreamStop) get().stopDerivLive();
+        set({ derivLive: { status: 'idle' } });
+        return;
+      }
+      if (derivStreamStop && derivStreamAccount === conn.accountId) return;
+
+      const { token, appId } = await loadDerivCredentials();
+      if (!token) {
+        if (derivStreamStop) get().stopDerivLive();
+        set({
+          derivLive: { status: 'idle', detail: 'No saved Deriv token' },
+        });
+        return;
+      }
+
+      get().stopDerivLive();
+      derivStreamAccount = conn.accountId;
+      set({ derivLive: { status: 'connecting' } });
+      derivStreamStop = startDerivDemoStream(token, appId ?? undefined, {
+        onTrades: (nextAccount, trades) =>
+          get().ingestDerivTrades(nextAccount, trades),
+        onStatus: (status, detail) => set({ derivLive: { status, detail } }),
+      });
+    },
+
+    stopDerivLive: () => {
+      if (derivStreamStop) {
+        derivStreamStop();
+        derivStreamStop = null;
+      }
+      derivStreamAccount = null;
+      set({ derivLive: { status: 'stopped' } });
     },
 
     disconnectDeriv: async () => {
+      get().stopDerivLive();
       await clearDerivToken();
       mutate((s) => {
         s.deriv = null;
@@ -478,6 +574,7 @@ export const useStore = create<Store>()((set, get) => {
     },
 
     clearActivity: () => {
+      get().stopDerivLive();
       mutate((s) => {
         s.trades = [];
         s.sessions = [];
@@ -492,6 +589,7 @@ export const useStore = create<Store>()((set, get) => {
     },
 
     resetDemo: () => {
+      get().stopDerivLive();
       mutate((s) => {
         s.trades = [];
         s.sessions = [];
@@ -733,6 +831,8 @@ export const useStore = create<Store>()((set, get) => {
     },
 
     deleteAll: async () => {
+      get().stopDerivLive();
+      await clearDerivToken();
       const userId = get().userId;
       cancelBackendSync();
       stopRealtime();

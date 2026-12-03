@@ -66,7 +66,7 @@ Implemented:
 - `deriv_connections` stores encrypted token reference, expiry and status; clients can only read status via RLS.
 - Disconnect clears the encrypted token and marks the connection revoked.
 
-Deriv’s current OAuth endpoints, scopes and payload schemas must be verified in the official Deriv developer docs and set via env. The code does not claim live trade ingestion; normalised live ingestion remains a follow-up.
+Deriv’s current OAuth endpoints, scopes and payload schemas must be verified in the official Deriv developer docs and set via env. The browser app has a read-only client-side live sync for a Deriv Demo Options account; server-side normalised ingestion remains a follow-up.
 
 ## Incremental sync
 

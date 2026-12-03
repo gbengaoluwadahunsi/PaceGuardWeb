@@ -205,10 +205,15 @@ function normalizeTransactions(
   return trades;
 }
 
-export async function fetchDerivDemoTrades(
+type DerivDemoSession = {
+  account: DerivConnectionState;
+  wsUrl: string;
+};
+
+async function openDerivDemoSession(
   token: string,
   appId?: string
-): Promise<{ account: DerivConnectionState; trades: Trade[] }> {
+): Promise<DerivDemoSession> {
   const cleanToken = token.trim();
   const cleanAppId = (appId ?? '').trim();
   if (!cleanToken) {
@@ -286,8 +291,28 @@ export async function fetchDerivDemoTrades(
     throw new Error('Could not obtain a WebSocket session URL from Deriv API.');
   }
 
-  // 3. Connect to authenticated Demo WebSocket and fetch closed contracts (profit_table)
+  return {
+    account: {
+      accountId,
+      currency,
+      balance,
+      lastSyncedAt: new Date().toISOString(),
+      isVirtual: true,
+      platform: 'options',
+    },
+    wsUrl,
+  };
+}
+
+function fetchProfitTable(
+  wsUrl: string,
+  account: DerivConnectionState
+): Promise<Trade[]> {
   return new Promise((resolve, reject) => {
+    if (typeof WebSocket === 'undefined') {
+      reject(new Error('WebSocket is not available in this browser.'));
+      return;
+    }
     let settled = false;
     const ws = new WebSocket(wsUrl);
 
@@ -343,24 +368,214 @@ export async function fetchDerivDemoTrades(
           return;
         }
         if (msg.profit_table) {
-          const transactions = msg.profit_table.transactions ?? [];
           const trades = normalizeTransactions(
-            transactions,
-            accountId,
-            currency
+            msg.profit_table.transactions ?? [],
+            account.accountId,
+            account.currency
           );
-          const account: DerivConnectionState = {
-            accountId,
-            currency,
-            balance,
-            lastSyncedAt: new Date().toISOString(),
-            isVirtual: true,
-          };
-          finish(() => resolve({ account, trades }));
+          finish(() => resolve(trades));
         }
       } catch {
         finish(() => reject(new Error('Unexpected response from Deriv API.')));
       }
     };
   });
+}
+
+export async function fetchDerivDemoTrades(
+  token: string,
+  appId?: string
+): Promise<{ account: DerivConnectionState; trades: Trade[] }> {
+  const session = await openDerivDemoSession(token, appId);
+  const trades = await fetchProfitTable(session.wsUrl, session.account);
+  return {
+    account: { ...session.account, lastSyncedAt: new Date().toISOString() },
+    trades,
+  };
+}
+
+export type DerivStreamStatus =
+  | 'connecting'
+  | 'live'
+  | 'reconnecting'
+  | 'error'
+  | 'stopped';
+
+export type DerivStreamHandlers = {
+  onTrades: (account: DerivConnectionState, trades: Trade[]) => void;
+  onStatus?: (status: DerivStreamStatus, detail?: string) => void;
+};
+
+const LIVE_POLL_MS = 15_000;
+const MAX_RECONNECT_MS = 30_000;
+
+/**
+ * Keep a demo account's closed-trade window fresh. Deriv's OTP WebSocket is
+ * already used for the initial sync; this keeps that connection open, asks for
+ * the latest `profit_table` window on a short interval, and reconnects with
+ * backoff when the socket drops. It is read-only.
+ */
+export function startDerivDemoStream(
+  token: string,
+  appId: string | undefined,
+  handlers: DerivStreamHandlers
+): () => void {
+  let stopped = false;
+  let ws: WebSocket | null = null;
+  let account: DerivConnectionState | null = null;
+  let reconnectAttempts = 0;
+  let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  let pollTimer: ReturnType<typeof setInterval> | null = null;
+  let reqId = 1;
+
+  const emit = (status: DerivStreamStatus, detail?: string) =>
+    handlers.onStatus?.(status, detail);
+  const nextId = () => ++reqId;
+
+  const clearSocketTimers = () => {
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  };
+
+  const closeSocket = () => {
+    clearSocketTimers();
+    const current = ws;
+    ws = null;
+    if (current) {
+      try {
+        current.onclose = null;
+        current.onerror = null;
+        current.close();
+      } catch {
+        // ignore close error
+      }
+    }
+  };
+
+  const requestProfitTable = () => {
+    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    try {
+      ws.send(
+        JSON.stringify({
+          profit_table: 1,
+          description: 1,
+          limit: 100,
+          offset: 0,
+          sort: 'DESC',
+          req_id: nextId(),
+        })
+      );
+    } catch {
+      // socket closed between the check and the send
+    }
+  };
+
+  const onVisible = () => {
+    if (!stopped && document.visibilityState === 'visible') {
+      requestProfitTable();
+    }
+  };
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', onVisible);
+  }
+
+  const scheduleReconnect = () => {
+    if (stopped) return;
+    reconnectAttempts += 1;
+    const delay = Math.min(
+      MAX_RECONNECT_MS,
+      2000 * 2 ** Math.min(reconnectAttempts - 1, 4)
+    );
+    emit('reconnecting', `Retrying in ${Math.round(delay / 1000)}s`);
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = null;
+      void connect();
+    }, delay);
+  };
+
+  const connect = async () => {
+    if (stopped) return;
+    emit(reconnectAttempts ? 'reconnecting' : 'connecting');
+    try {
+      const session = await openDerivDemoSession(token, appId);
+      if (stopped) return;
+      account = session.account;
+      const socket = new WebSocket(session.wsUrl);
+      ws = socket;
+
+      socket.onopen = () => {
+        if (socket !== ws) return;
+        reconnectAttempts = 0;
+        emit('live');
+        requestProfitTable();
+        pollTimer = setInterval(requestProfitTable, LIVE_POLL_MS);
+      };
+
+      socket.onmessage = (event) => {
+        let msg: DerivProfitTableRes;
+        try {
+          msg = JSON.parse(String(event.data)) as DerivProfitTableRes;
+        } catch {
+          return;
+        }
+        if (msg.error) {
+          const code = msg.error.code || '';
+          if (
+            code === 'InvalidToken' ||
+            code === 'AuthorizationRequired' ||
+            code === 'InvalidAppID'
+          ) {
+            emit('error', msg.error.message || 'Deriv rejected the token.');
+          }
+          return;
+        }
+        if (msg.profit_table && account) {
+          const nextAccount: DerivConnectionState = {
+            ...account,
+            balance: account.balance,
+            lastSyncedAt: new Date().toISOString(),
+          };
+          account = nextAccount;
+          const trades = normalizeTransactions(
+            msg.profit_table.transactions ?? [],
+            nextAccount.accountId,
+            nextAccount.currency
+          );
+          handlers.onTrades(nextAccount, trades);
+        }
+      };
+
+      socket.onerror = () => {
+        // onclose owns retries; this keeps the browser console quiet.
+      };
+
+      socket.onclose = () => {
+        if (stopped) return;
+        closeSocket();
+        scheduleReconnect();
+      };
+    } catch (e) {
+      if (stopped) return;
+      emit(
+        'error',
+        e instanceof Error ? e.message : 'Deriv live sync could not connect.'
+      );
+      scheduleReconnect();
+    }
+  };
+
+  void connect();
+
+  return () => {
+    stopped = true;
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', onVisible);
+    }
+    if (reconnectTimer) clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+    closeSocket();
+    emit('stopped');
+  };
 }
