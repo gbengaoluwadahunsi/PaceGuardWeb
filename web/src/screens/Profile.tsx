@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  Bell,
   Cloud,
   Download,
   Info,
@@ -27,6 +28,12 @@ import {
 import { toast } from '../components/toast';
 import { CURRENCIES, TIMEZONES } from '../core/data/constitution';
 import { isSupabaseConfigured, supabase } from '../core/lib/supabase';
+import {
+  getDesktopPermission,
+  requestDesktopPermission,
+  sendDesktopNotification,
+  type DesktopPermission,
+} from '../core/lib/desktopNotify';
 import { useTheme } from '../core/lib/theme';
 import { useStore } from '../core/store/useStore';
 import { fmtDate } from '../core/lib/format';
@@ -34,6 +41,7 @@ import { fmtDate } from '../core/lib/format';
 export default function Profile() {
   const navigate = useNavigate();
   const [theme, setTheme] = useTheme();
+  const [notifyPerm, setNotifyPerm] = useState<DesktopPermission>(() => getDesktopPermission());
   const s = useStore((x) => x.state);
   const userId = useStore((x) => x.userId);
   const updateProfile = useStore((x) => x.updateProfile);
@@ -234,6 +242,56 @@ export default function Profile() {
           <Tiny className="mt-1.5">
             Prompts are never blocked automatically. You can dismiss any reflection.
           </Tiny>
+          {notifyPerm !== 'unsupported' ? (
+            <>
+              <Divider />
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="text-[13px] font-semibold text-ink2">
+                    Desktop pop-up alerts over MT5 / Deriv
+                  </div>
+                  <Tiny>
+                    {notifyPerm === 'granted'
+                      ? 'Enabled — PaceGuard notifications appear over active trading windows.'
+                      : notifyPerm === 'denied'
+                        ? 'Blocked in browser site permissions.'
+                        : 'Allow browser notifications to receive PaceGuard OS pop-ups.'}
+                  </Tiny>
+                </div>
+                {notifyPerm === 'granted' ? (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      sendDesktopNotification({
+                        title: 'PaceGuard · Test alert',
+                        body: 'Desktop alerts are working and will appear over MT5 or Deriv.',
+                        tag: 'paceguard-profile-test',
+                      });
+                      toast('Test alert sent.');
+                    }}
+                  >
+                    Test alert
+                  </Button>
+                ) : notifyPerm === 'default' ? (
+                  <Button
+                    size="sm"
+                    icon={Bell}
+                    onClick={() => {
+                      void requestDesktopPermission().then((next) => {
+                        setNotifyPerm(next);
+                        if (next === 'granted') toast('Desktop alerts enabled.');
+                      });
+                    }}
+                  >
+                    Enable
+                  </Button>
+                ) : (
+                  <Badge label="Blocked" tone="warn" />
+                )}
+              </div>
+            </>
+          ) : null}
         </Card>
       </section>
 

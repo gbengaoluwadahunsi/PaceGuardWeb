@@ -27,6 +27,7 @@ import type {
   Trade,
 } from '../types';
 import { clearDerivToken } from '../lib/deriv';
+import { sendDesktopNotification } from '../lib/desktopNotify';
 
 const KEY = 'paceguard:v1';
 
@@ -198,6 +199,7 @@ function mergeEvents(
   for (const e of s.events) {
     if (e.dedupeKey) byKey[e.dedupeKey] = e;
   }
+  const createdRisk: BehaviouralEvent[] = [];
   for (const c of candidates) {
     const existing = byKey[c.dedupeKey];
     if (existing) {
@@ -226,8 +228,25 @@ function mergeEvents(
         readAt: null,
         createdAt: nowIso(),
       });
+      if (c.kind !== 'positive') createdRisk.push(c);
       byKey[c.dedupeKey] = c;
     }
+  }
+  if (createdRisk.length && s.settings.notifications) {
+    const first = createdRisk[0];
+    const title =
+      createdRisk.length === 1
+        ? `PaceGuard · ${first.title || first.ruleId}`
+        : `PaceGuard · ${createdRisk.length} guardrails triggered`;
+    const body =
+      createdRisk.length === 1
+        ? first.message || 'Review your PaceGuard evidence.'
+        : `${first.title || first.ruleId} and ${createdRisk.length - 1} more. Tap to review.`;
+    sendDesktopNotification({
+      title,
+      body,
+      tag: `paceguard-sync-${first.dedupeKey}`,
+    });
   }
   s.events.sort(
     (a, b) =>

@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
+  Bell,
   CheckCircle2,
   Fingerprint,
   Flag,
@@ -43,6 +44,12 @@ import {
   useStore,
 } from '../core/store/useStore';
 import { money, ruleLabel } from '../core/lib/format';
+import {
+  getDesktopPermission,
+  requestDesktopPermission,
+  sendDesktopNotification,
+  type DesktopPermission,
+} from '../core/lib/desktopNotify';
 import { cn } from '../lib/cn';
 import type { Evaluation } from '../core/types';
 
@@ -144,6 +151,8 @@ export default function Demo() {
   const [speed, setSpeed] = useState<keyof typeof STEP_MS>('1x');
   const [step, setStep] = useState(0);
   const [running, setRunning] = useState(false);
+  const [notifyPerm, setNotifyPerm] = useState<DesktopPermission>(() => getDesktopPermission());
+  const prevStepRef = useRef(0);
 
   const { historyCount, frames, watched } = useMemo(() => {
     if (isDeriv) {
@@ -174,6 +183,41 @@ export default function Demo() {
     const id = window.setTimeout(() => setStep((n) => n + 1), STEP_MS[speed]);
     return () => window.clearTimeout(id);
   }, [running, step, speed, done]);
+
+  useEffect(() => {
+    const prev = prevStepRef.current;
+    prevStepRef.current = step;
+    if (!running || step !== prev + 1) return;
+    const fr = frames[step - 1];
+    if (!fr?.crossed.length || !s.settings.notifications) return;
+    const names = fr.crossed.map((e) => ruleLabel(e.ruleId)).join(', ');
+    const net = cash(fr.result.features.netProfit);
+    sendDesktopNotification({
+      title:
+        fr.crossed.length > 1
+          ? `PaceGuard · ${fr.crossed.length} commitments crossed (Trade ${step})`
+          : `PaceGuard · ${ruleLabel(fr.crossed[0].ruleId)} (Trade ${step})`,
+      body: `${names} · Session ${net}. Click to inspect or pause.`,
+      tag: `paceguard-demo-${scenario}-${step}`,
+      onClick: () => navigate('/demo'),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, running]);
+
+  const enableAlerts = async () => {
+    const next = await requestDesktopPermission();
+    setNotifyPerm(next);
+    if (next === 'granted') {
+      sendDesktopNotification({
+        title: 'PaceGuard desktop alerts active',
+        body: 'Alerts will appear over MT5, Deriv, or any active window when a guardrail crosses.',
+        tag: 'paceguard-demo-ready',
+      });
+      toast('Desktop alerts enabled.');
+    } else if (next === 'denied') {
+      toast('Browser blocked notifications — enable them in site permissions.');
+    }
+  };
 
   const reset = (next?: ScenarioName) => {
     setRunning(false);
@@ -394,6 +438,23 @@ export default function Demo() {
                 >
                   {speed === '1x' ? '1× speed' : '2× speed'}
                 </Button>
+                {notifyPerm !== 'unsupported' ? (
+                  notifyPerm === 'granted' ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-ok/12 px-2.5 py-1 text-[11.5px] font-semibold text-ok">
+                      <Bell className="h-3.5 w-3.5" />
+                      Desktop alerts on
+                    </span>
+                  ) : (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      icon={Bell}
+                      onClick={() => void enableAlerts()}
+                    >
+                      Enable desktop alerts
+                    </Button>
+                  )
+                ) : null}
               </div>
 
               <div className="flex items-center gap-1.5">
