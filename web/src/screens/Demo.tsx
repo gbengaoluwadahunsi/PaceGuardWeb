@@ -185,6 +185,14 @@ export default function Demo() {
     return () => window.clearTimeout(id);
   }, [running, step, speed, done]);
 
+  const revealAlert = () => {
+    window.setTimeout(() => {
+      document
+        .getElementById('demo-alert')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 120);
+  };
+
   useEffect(() => {
     const prev = prevStepRef.current;
     prevStepRef.current = step;
@@ -200,7 +208,11 @@ export default function Demo() {
           : `PaceGuard · ${ruleLabel(fr.crossed[0].ruleId)} (Trade ${step})`,
       body: `${names} · Session ${net}. Click to inspect or pause.`,
       tag: `paceguard-demo-${scenario}-${step}`,
-      onClick: () => navigate('/demo'),
+      onClick: () => {
+        setRunning(false);
+        navigate('/demo');
+        revealAlert();
+      },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, running]);
@@ -482,7 +494,10 @@ export default function Demo() {
           </Card>
 
           {alertFrame ? (
-            <Card className="border-l-[3px] border-l-danger bg-danger/[0.04]">
+            <Card
+              id="demo-alert"
+              className="border-l-[3px] border-l-danger bg-danger/[0.04]"
+            >
               <RowBetween>
                 <div className="flex items-center gap-2">
                   <AlertCircle className="h-[18px] w-[18px] text-danger" />

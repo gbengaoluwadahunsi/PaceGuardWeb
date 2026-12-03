@@ -27,7 +27,7 @@ import type {
   Trade,
 } from '../types';
 import { clearDerivToken } from '../lib/deriv';
-import { sendDesktopNotification } from '../lib/desktopNotify';
+import { goTo, sendDesktopNotification } from '../lib/desktopNotify';
 
 const KEY = 'paceguard:v1';
 
@@ -246,6 +246,7 @@ function mergeEvents(
       title,
       body,
       tag: `paceguard-sync-${first.dedupeKey}`,
+      onClick: () => goTo(`/event/${first.id}`),
     });
   }
   s.events.sort(

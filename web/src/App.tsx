@@ -5,8 +5,10 @@ import {
   Route,
   Routes,
   useLocation,
+  useNavigate,
 } from 'react-router-dom';
 import { AppShell, Brand } from './components/AppShell';
+import { setDesktopNavigator } from './core/lib/desktopNotify';
 import { ToastHost } from './components/toast';
 import { useStore } from './core/store/useStore';
 import Landing from './screens/Landing';
@@ -31,6 +33,15 @@ function ScrollTop() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [pathname]);
+  return null;
+}
+
+function DesktopNavigation() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    setDesktopNavigator((path) => navigate(path));
+    return () => setDesktopNavigator(null);
+  }, [navigate]);
   return null;
 }
 
@@ -88,6 +99,7 @@ export default function App() {
   return (
     <>
       <ScrollTop />
+      <DesktopNavigation />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/why" element={<WhyLayout />} />

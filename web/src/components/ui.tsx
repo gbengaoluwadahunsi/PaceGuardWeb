@@ -169,15 +169,18 @@ export function Card({
   flat = false,
   className,
   onClick,
+  id,
 }: {
   children: ReactNode;
   hero?: boolean;
   flat?: boolean;
   className?: string;
   onClick?: () => void;
+  id?: string;
 }) {
   return (
     <div
+      id={id}
       onClick={onClick}
       className={cn(
         'rounded-2xl border p-5',
