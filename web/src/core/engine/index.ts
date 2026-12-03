@@ -37,6 +37,40 @@ function sumMoney(values: number[]): number {
   return cents / 100;
 }
 
+/** Calendar-day key (YYYY-MM-DD) for an instant, in the trader's timezone. */
+export function dayKey(iso: string | null | undefined, timeZone = 'UTC'): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (!isFinite(d.getTime())) return null;
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: timeZone || 'UTC',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(d);
+    const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+    return `${get('year')}-${get('month')}-${get('day')}`;
+  } catch {
+    return d.toISOString().slice(0, 10);
+  }
+}
+
+function dailyTrades(
+  trades: Trade[],
+  now: string | null,
+  timeZone: string
+): { key: string | null; eligible: Trade[] } {
+  const all = sortByTime(trades.filter(isEligible));
+  const ref = now ?? (all.length ? all[all.length - 1].openedAt : null);
+  const key = dayKey(ref, timeZone);
+  if (!key) return { key: null, eligible: [] };
+  return {
+    key,
+    eligible: all.filter((t) => dayKey(t.openedAt, timeZone) === key),
+  };
+}
+
 function median(values: number[]): number | null {
   const a = values.filter((v) => isFinite(v)).slice().sort((x, y) => x - y);
   if (!a.length) return null;
@@ -151,7 +185,8 @@ export function computeBaseline(
 
 export function computeFeatures(
   sessionTrades: Trade[],
-  baseline: Baseline | null
+  baseline: Baseline | null,
+  daily: { netProfit: number; count: number } = { netProfit: 0, count: 0 }
 ): Features {
   const eligible = sortByTime(sessionTrades.filter(isEligible));
   const all = sortByTime(sessionTrades);
@@ -316,6 +351,8 @@ export function computeFeatures(
     stakeMax: stakes.length ? round(Math.max(...stakes), 2) : 0,
     stakeVariability: stakeMedian ? round(stakeMad / stakeMedian, 2) : 0,
     netProfit,
+    dailyNetProfit: round(daily.netProfit, 2),
+    dailyEligibleCount: daily.count,
     lossStreak,
     maxLossStreak,
     winStreak,
@@ -387,9 +424,11 @@ function ruleMaxStake(ctx: RuleContext, cfg: RuleConfig): Evaluation {
   const id: RuleType = 'max_stake';
   const limit = toNum(cfg.maxStake, 0);
   const trades = ctx.sessionEligible;
+  const isLots = ctx.stakeUnit === 'lots';
+  const title = isLots ? 'Maximum position size' : 'Maximum stake';
   if (!limit || !trades.length) {
     return baseEval(id, trades.length ? 'not_applicable' : 'insufficient_data', {
-      title: 'Maximum stake',
+      title,
       confidence: 'low',
     });
   }
@@ -401,27 +440,35 @@ function ruleMaxStake(ctx: RuleContext, cfg: RuleConfig): Evaluation {
     severity: triggered ? 'elevated' : 'info',
     confidence: 'high',
     dataQuality: 'good',
-    title: 'Maximum stake',
+    title,
     interventionLevel: triggered ? 'awareness' : null,
     message: triggered
-      ? 'A stake in this session exceeded the maximum you set in your Constitution.'
-      : 'Stakes stayed within your maximum.',
+      ? isLots
+        ? 'A position size in this session exceeded the maximum volume you set in your Constitution.'
+        : 'A stake in this session exceeded the maximum you set in your Constitution.'
+      : isLots
+        ? 'Position sizes stayed within your maximum volume.'
+        : 'Stakes stayed within your maximum.',
     reflection: triggered
-      ? 'What led to the larger stake, and would you choose it again?'
+      ? isLots
+        ? 'What led to the larger position, and would you choose it again?'
+        : 'What led to the larger stake, and would you choose it again?'
       : null,
     evidence: [
       ev(
-        'Largest stake this session',
+        isLots ? 'Largest position this session' : 'Largest stake this session',
         round(observedMax, 2),
         limit,
         ctx.stakeUnit,
-        'Compared with your active maximum stake commitment.'
+        isLots
+          ? 'Compared with your active maximum volume commitment (measured in lots).'
+          : 'Compared with your active maximum stake commitment.'
       ),
       ev(
-        'Trades above the limit',
+        isLots ? 'Positions above the limit' : 'Trades above the limit',
         over.length,
         0,
-        'trades',
+        isLots ? 'positions' : 'trades',
         'Count of trades whose stake exceeded the maximum.'
       ),
     ],
@@ -432,11 +479,19 @@ function ruleMaxStake(ctx: RuleContext, cfg: RuleConfig): Evaluation {
 function ruleDailyLoss(ctx: RuleContext, cfg: RuleConfig): Evaluation {
   const id: RuleType = 'daily_loss_limit';
   const limit = toNum(cfg.dailyLossLimit, 0);
-  const net = ctx.features.netProfit;
+  const net = ctx.features.dailyNetProfit;
+  const daily = ctx.dailyEligible;
   if (!limit) {
     return baseEval(id, 'not_applicable', {
       title: 'Daily loss limit',
       confidence: 'low',
+    });
+  }
+  if (!daily.length) {
+    return baseEval(id, 'insufficient_data', {
+      title: 'Daily loss limit',
+      confidence: 'low',
+      dataQuality: 'poor',
     });
   }
   const triggered = net <= -limit;
@@ -448,28 +503,35 @@ function ruleDailyLoss(ctx: RuleContext, cfg: RuleConfig): Evaluation {
     title: 'Daily loss limit',
     interventionLevel: triggered ? 'regulation' : null,
     message: triggered
-      ? 'Your net result for this session has reached the loss limit you set.'
-      : 'Your net result is within the loss limit you set.',
+      ? 'Your net result today has reached the loss limit you set.'
+      : 'Your net result today is within the loss limit you set.',
     reflection: triggered
       ? 'Would pausing now help you review your commitments before the next decision?'
       : null,
     evidence: [
       ev(
-        'Net result this session',
+        'Net result today',
         round(net, 2),
         round(-limit, 2),
         ctx.currency,
-        'Sum of eligible trade profits in the current session.'
+        `Sum of eligible trade profits on today's calendar day (${ctx.timezone}).`
       ),
       ev(
-        'Configured loss limit',
+        'Configured daily loss limit',
         round(limit, 2),
         null,
         ctx.currency,
         'The daily loss limit in your active Constitution.'
       ),
+      ev(
+        'Trades counted today',
+        daily.length,
+        null,
+        'trades',
+        'Eligible trades on the same calendar day, across all sessions.'
+      ),
     ],
-    relatedTradeIds: ctx.sessionEligible.slice(-3).map((t) => t.id),
+    relatedTradeIds: daily.slice(-3).map((t) => t.id),
   });
 }
 
@@ -555,8 +617,8 @@ function ruleLossStreak(ctx: RuleContext, cfg: RuleConfig): Evaluation {
     title: 'Loss-streak pause',
     interventionLevel: triggered ? 'regulation' : null,
     message: triggered
-      ? 'Consecutive losses have reached the point where you planned to pause.'
-      : 'Your current loss streak is below your pause threshold.',
+      ? 'Consecutive losses this session reached the point where you planned to pause.'
+      : 'Your loss streak stayed below your pause threshold this session.',
     reflection: triggered
       ? 'You planned to pause at this point. Would a short break help you reset?'
       : null,
@@ -890,7 +952,7 @@ function rulePostWinStake(ctx: RuleContext, cfg: RuleConfig): Evaluation {
       title: 'Stake after a win',
       confidence: 'low',
       dataQuality: 'poor',
-      kind: 'risk',
+      kind: 'trend',
     });
   }
   const triggered = pw.stakeRatio >= threshold;
@@ -899,7 +961,7 @@ function rulePostWinStake(ctx: RuleContext, cfg: RuleConfig): Evaluation {
     severity: triggered ? 'attention' : 'info',
     confidence: 'moderate',
     dataQuality: 'acceptable',
-    kind: 'risk',
+    kind: 'trend',
     title: 'Stake after a win',
     interventionLevel: triggered ? 'reflection' : null,
     message: triggered
@@ -1015,7 +1077,7 @@ const RULE_KIND: Record<RuleType, RuleKind> = {
   extended_session: 'risk',
   pace_trend: 'trend',
   stake_trend: 'trend',
-  post_win_stake_escalation: 'risk',
+  post_win_stake_escalation: 'trend',
   steady_after_wins: 'positive',
 };
 
@@ -1105,6 +1167,7 @@ export function analyze(input: AnalyzeInput): AnalysisResult {
   const sessionId = input.sessionId || null;
   const now = input.now ?? (trades.length ? trades[trades.length - 1].openedAt : null);
   const minSample = input.minSample || DEFAULT_MIN_SAMPLE;
+  const timezone = input.timezone || 'UTC';
 
   const sessionTrades = sessionId
     ? trades.filter((t) => t.sessionId === sessionId)
@@ -1114,7 +1177,12 @@ export function analyze(input: AnalyzeInput): AnalysisResult {
     : [];
 
   const baseline = computeBaseline(historyTrades, { minSample, now });
-  const features = computeFeatures(sessionTrades, baseline);
+  const daily = dailyTrades(trades, now, timezone);
+  const dailyNetProfit = sumMoney(daily.eligible.map((t) => toNum(t.profit)));
+  const features = computeFeatures(sessionTrades, baseline, {
+    netProfit: dailyNetProfit,
+    count: daily.eligible.length,
+  });
   const sessionEligible = sortByTime(sessionTrades.filter(isEligible));
 
   const ctx: RuleContext = {
@@ -1127,6 +1195,8 @@ export function analyze(input: AnalyzeInput): AnalysisResult {
     minSample,
     currency: input.currency || 'USD',
     stakeUnit: input.stakeUnit || input.currency || 'USD',
+    timezone,
+    dailyEligible: daily.eligible,
     now,
   };
 

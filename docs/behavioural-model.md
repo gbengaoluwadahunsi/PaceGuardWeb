@@ -24,6 +24,7 @@ Computed from eligible trades (sorted by openedAt, valid outcome):
 - `intervalMedianSeconds`, `intervalP25Seconds`, `intervalP75Seconds`
 - `stakeMedian`, `stakeMad`, `stakeMax`, `stakeVariability`
 - `netProfit`
+- `dailyNetProfit`, `dailyEligibleCount` (calendar day in the profile timezone)
 - `lossStreak`, `maxLossStreak`
 - `winStreak`, `maxWinStreak`, `winCount`, `lossCount`, `winRate`
 - `avgWin`, `avgLoss`, `profitFactor`
@@ -42,10 +43,10 @@ Computed from eligible trades (sorted by openedAt, valid outcome):
 
 | Rule | Trigger |
 |---|---|
-| `max_stake` | stake > maxStake |
-| `daily_loss_limit` | netProfit <= -dailyLossLimit |
-| `trade_frequency` | tradesLastHour >= maxTradesPerHour |
-| `loss_streak_pause` | lossStreak >= lossStreak |
+| `max_stake` | stake (or MT5 volume, in lots) > maxStake |
+| `daily_loss_limit` | net result on the current calendar day (profile timezone) <= -dailyLossLimit |
+| `trade_frequency` | tradesLastHour > maxTradesPerHour |
+| `loss_streak_pause` | longest loss streak this session >= lossStreak |
 | `post_loss_stake_escalation` | post-loss stake ratio >= stakeRatio |
 | `rapid_re_entry` | post-loss re-entry < minReentrySeconds |
 | `extended_session` | sessionDurationMinutes >= maxSessionMinutes |
@@ -54,7 +55,7 @@ Computed from eligible trades (sorted by openedAt, valid outcome):
 | `post_win_stake_escalation` | post-win stake ratio >= stakeRatio |
 | `steady_after_wins` | ≥3 wins, post-win stake ratio <= 1.15×, low stake variability |
 
-Trend and positive rules are labelled `kind: trend` or `kind: positive`. They never count as breaches or change `behaviouralState`; only `kind: risk` rules do.
+The first seven rules are the **seven commitments** a trader authors. `pace_trend`, `stake_trend`, `post_win_stake_escalation` and `steady_after_wins` are **four automatic checks** (`kind: trend` or `positive`). They never count as breaches or change `behaviouralState`; only the seven commitments do.
 
 ## Output
 

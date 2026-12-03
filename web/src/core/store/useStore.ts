@@ -271,6 +271,7 @@ function reanalyzeState(s: AppState): void {
     sessionId,
     currency: s.profile.currency || 'USD',
     stakeUnit: s.deriv?.platform === 'mt5' ? 'lots' : undefined,
+    timezone: s.profile.timezone || 'UTC',
     now: latest ? latest.openedAt : nowIso(),
     minSample: DEFAULT_MIN_SAMPLE,
   });

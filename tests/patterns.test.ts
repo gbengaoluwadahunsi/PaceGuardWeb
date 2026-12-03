@@ -142,6 +142,6 @@ describe('trend and win-pattern insights', () => {
       (e) => e.ruleId === 'post_win_stake_escalation'
     );
     expect(event).toBeDefined();
-    expect(event?.kind).toBe('risk');
+    expect(event?.kind).toBe('trend');
   });
 });

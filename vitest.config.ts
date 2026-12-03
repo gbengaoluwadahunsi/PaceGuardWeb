@@ -2,6 +2,6 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    exclude: ['node_modules/**', 'apps/api/**'],
+    exclude: ['**/node_modules/**', 'apps/api/**', '**/dist/**'],
   },
 });

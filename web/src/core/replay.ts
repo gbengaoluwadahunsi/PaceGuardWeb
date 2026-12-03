@@ -1,5 +1,5 @@
 import { analyze } from './engine';
-import { buildRules } from './data/constitution';
+import { buildRules, CORE_COMMITMENT_TYPES } from './data/constitution';
 import { generate, SEED } from './simulator';
 import type { AnalysisResult, Commitments, Evaluation, RuleType, Trade } from './types';
 
@@ -7,15 +7,7 @@ export type ReplayScenario = 'escalation' | 'calm';
 export const REPLAY_BASE_TIME = Date.parse('2026-12-18T09:00:00.000Z');
 
 /** The seven commitments a trader writes into their Constitution (trends and positive patterns are not breaches). */
-export const COMMITMENT_RULES: RuleType[] = [
-  'max_stake',
-  'daily_loss_limit',
-  'trade_frequency',
-  'loss_streak_pause',
-  'post_loss_stake_escalation',
-  'rapid_re_entry',
-  'extended_session',
-];
+export const COMMITMENT_RULES: RuleType[] = CORE_COMMITMENT_TYPES;
 
 export interface ReplayFrame {
   trade: Trade;
@@ -46,7 +38,8 @@ export function buildTradesReplay(
   sessionId: string,
   commitments: Commitments,
   currency: string,
-  stakeUnit?: string
+  stakeUnit?: string,
+  timezone?: string
 ) {
   const byTime = (a: Trade, b: Trade) =>
     new Date(a.openedAt).getTime() - new Date(b.openedAt).getTime();
@@ -58,7 +51,8 @@ export function buildTradesReplay(
     sessionId,
     commitments,
     currency,
-    stakeUnit
+    stakeUnit,
+    timezone
   );
   return { history, frames, watched };
 }
@@ -69,7 +63,8 @@ function replaySession(
   sessionId: string,
   commitments: Commitments,
   currency: string,
-  stakeUnit?: string
+  stakeUnit?: string,
+  timezone?: string
 ) {
   const rules = buildRules(commitments);
   const enabled = new Set(rules.filter((r) => r.enabled).map((r) => r.type));
@@ -82,6 +77,7 @@ function replaySession(
       sessionId,
       currency,
       stakeUnit,
+      timezone,
       now: trade.openedAt,
       minSample: 20,
     });

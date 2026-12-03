@@ -153,6 +153,10 @@ export interface Features {
   stakeMax: number;
   stakeVariability: number;
   netProfit: number;
+  /** Net result across every eligible trade on the current calendar day. */
+  dailyNetProfit: number;
+  /** Number of eligible trades on the current calendar day. */
+  dailyEligibleCount: number;
   lossStreak: number;
   maxLossStreak: number;
   winStreak: number;
@@ -268,6 +272,8 @@ export interface AnalyzeInput {
   currency?: string;
   /** Unit for stake evidence; defaults to the currency. MT5 trades use 'lots'. */
   stakeUnit?: string;
+  /** IANA timezone used to group trades into calendar days; defaults to UTC. */
+  timezone?: string;
   now?: string | null;
   minSample?: number;
 }
@@ -282,6 +288,9 @@ export interface RuleContext {
   minSample: number;
   currency: string;
   stakeUnit: string;
+  timezone: string;
+  /** Eligible trades on the same calendar day (in `timezone`) as `now`. */
+  dailyEligible: Trade[];
   now: string | null;
 }
 

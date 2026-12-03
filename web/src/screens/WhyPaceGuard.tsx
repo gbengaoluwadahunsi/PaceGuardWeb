@@ -30,7 +30,7 @@ const PROBLEMS = [
     num: '01',
     icon: ShieldCheck,
     title: 'Pre-session limits live only in your head',
-    body: 'Traders tell themselves "max $2 stake, stop at -$8 today", then quietly override it during a losing streak. PaceGuard turns those intentions into a versioned Trading Constitution with 7 measurable commitments.',
+    body: 'Traders tell themselves "max $2 stake, stop at -$8 today", then quietly override it during a losing streak. PaceGuard turns those intentions into a versioned Trading Constitution with 7 measurable commitments plus 4 automatic pattern checks.',
   },
   {
     num: '02',
@@ -55,7 +55,7 @@ const PLATFORM_ITEMS = [
 
 const PACEGUARD_ITEMS = [
   'Versioned Trading Constitution before a session',
-  'Real-time monitoring of 7 personal risk & pace rules',
+  'Trade-by-trade checks on 7 commitments + 4 automatic pattern checks',
   'Evidence-first flags (observed value vs. your limit)',
   'Counterfactual "what if you paused at first flag" math',
 ];
@@ -93,7 +93,8 @@ export default function WhyPaceGuard() {
           MT4, MT5, and Deriv solve <strong className="text-ink">market execution</strong> —
           indicators, order types, and speed. None of them catch the moment a self-directed trader
           abandons their own pre-session risk rules mid-session. PaceGuard sits beside your
-          trading account as a read-only mirror that catches the exact trade where your rules break.
+          Deriv Demo account (and MT5 history) as a read-only mirror that catches the exact trade
+          where your rules break.
         </Body>
         <div className="mt-4 rounded-xl border border-olive/30 bg-olive/[0.07] px-4 py-3 text-[13px] font-medium text-ink2">
           <span className="font-bold text-olive">In one line: </span>

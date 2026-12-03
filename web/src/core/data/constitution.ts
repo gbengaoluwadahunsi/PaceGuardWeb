@@ -1,5 +1,31 @@
-import type { Commitments, Rule } from '../types';
-import { money, ruleLabel } from '../lib/format';
+import type { Commitments, Rule, RuleType } from '../types';
+import { money, round2, ruleLabel } from '../lib/format';
+
+/**
+ * The seven limits a trader authors into their Constitution.
+ * Everything else the engine checks is an automatic observational pattern.
+ */
+export const CORE_COMMITMENT_TYPES: RuleType[] = [
+  'max_stake',
+  'daily_loss_limit',
+  'trade_frequency',
+  'loss_streak_pause',
+  'post_loss_stake_escalation',
+  'rapid_re_entry',
+  'extended_session',
+];
+
+/** Automatic checks that describe behaviour but are not one of the seven commitments. */
+export const PATTERN_RULE_TYPES: RuleType[] = [
+  'pace_trend',
+  'stake_trend',
+  'post_win_stake_escalation',
+  'steady_after_wins',
+];
+
+export function isCoreCommitment(type: RuleType): boolean {
+  return CORE_COMMITMENT_TYPES.includes(type);
+}
 
 export const DEFAULT_COMMITMENTS: Commitments = {
   maxStake: 2,
@@ -106,11 +132,19 @@ export function buildRules(c: Partial<Commitments> = {}): Rule[] {
 
 export function ruleMeta(
   rule: Rule,
-  currency = 'USD'
+  currency = 'USD',
+  stakeUnit?: string
 ): { label: string; value: string; note: string } {
   const c = rule.config;
   switch (rule.type) {
     case 'max_stake':
+      if (stakeUnit === 'lots') {
+        return {
+          label: 'Maximum volume',
+          value: `${round2(c.maxStake ?? 0)} lots`,
+          note: 'per trade (MT5 volume)',
+        };
+      }
       return {
         label: ruleLabel(rule.type),
         value: money(c.maxStake ?? 0, currency),

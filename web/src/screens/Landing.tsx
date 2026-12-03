@@ -25,7 +25,7 @@ const STEPS = [
     num: '02',
     icon: Activity,
     title: 'Connect your account',
-    body: 'Sync closed trades read-only from your trading account or MT5 history — or replay a seeded session offline.',
+    body: 'Sync closed trades read-only from your Deriv Demo account or MT5 history — or replay a seeded session offline.',
   },
   {
     num: '03',
@@ -149,8 +149,9 @@ export default function Landing() {
 
               <p className="mt-4 max-w-xl text-[15.5px] leading-relaxed text-[#d3e0d7] sm:text-[16.5px]">
                 Write a pre-session <span className="font-semibold text-white">Trading Constitution</span>,
-                connect your trading account, and watch every trade checked against your rules in
-                real time — without ever placing, blocking, or recommending a trade.
+                import closed trades from your Deriv Demo account or MT5 history, and see each
+                one checked against your rules — without ever placing, blocking, or recommending a
+                trade.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">

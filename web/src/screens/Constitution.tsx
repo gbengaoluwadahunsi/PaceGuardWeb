@@ -16,12 +16,20 @@ import {
   Tiny,
 } from '../components/ui';
 import { getActiveConstitution, useStore } from '../core/store/useStore';
-import { ruleMeta } from '../core/data/constitution';
-import { fmtDate, fmtDateTime, money } from '../core/lib/format';
+import { isCoreCommitment, ruleMeta } from '../core/data/constitution';
+import { fmtDate, fmtDateTime, money, round2 } from '../core/lib/format';
 import type { Rule } from '../core/types';
 
-function RuleCard({ rule, currency }: { rule: Rule; currency: string }) {
-  const m = ruleMeta(rule, currency);
+function RuleCard({
+  rule,
+  currency,
+  stakeUnit,
+}: {
+  rule: Rule;
+  currency: string;
+  stakeUnit?: string;
+}) {
+  const m = ruleMeta(rule, currency, stakeUnit);
   return (
     <div className="rounded-2xl border border-line bg-panel p-4 shadow-[var(--shadow-card)]">
       <div className="text-[10.5px] font-bold uppercase leading-4 tracking-[0.12em] text-muted">
@@ -62,6 +70,13 @@ export default function Constitution() {
   const adherence =
     a?.summary?.adherenceRate != null ? Math.round(a.summary.adherenceRate * 100) + '%' : '—';
   const history = s.constitutions.slice().sort((x, y) => y.version - x.version);
+  const stakeUnit = s.deriv?.platform === 'mt5' ? 'lots' : undefined;
+  const coreRules = active.rules.filter((r) => isCoreCommitment(r.type));
+  const patternRules = active.rules.filter((r) => !isCoreCommitment(r.type));
+  const maxStakeText =
+    stakeUnit === 'lots'
+      ? `${round2(active.commitments.maxStake)} lots`
+      : money(active.commitments.maxStake, s.profile.currency);
 
   return (
     <div>
@@ -91,8 +106,8 @@ export default function Constitution() {
               <Body className="mt-1.5 italic">“{active.intent}”</Body>
             ) : null}
             <Small className="mt-1.5">
-              Activated {fmtDateTime(active.activatedAt)} · {active.rules.length} commitments ·{' '}
-              {adherence} met this session
+              Activated {fmtDateTime(active.activatedAt)} · {coreRules.length} commitments ·{' '}
+              {patternRules.length} automatic checks · {adherence} met this session
             </Small>
           </div>
           <Button
@@ -105,11 +120,37 @@ export default function Constitution() {
         </div>
       </Card>
 
-      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {active.rules.map((rule) => (
-          <RuleCard key={rule.id} rule={rule} currency={s.profile.currency} />
-        ))}
-      </div>
+      <section className="mt-5">
+        <Eyebrow>Your {coreRules.length} commitments</Eyebrow>
+        <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {coreRules.map((rule) => (
+            <RuleCard
+              key={rule.id}
+              rule={rule}
+              currency={s.profile.currency}
+              stakeUnit={stakeUnit}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-6">
+        <Eyebrow>{patternRules.length} automatic checks</Eyebrow>
+        <Small className="mt-1">
+          Observed against your own baseline. These are context only and never count as
+          breaches of your commitments.
+        </Small>
+        <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {patternRules.map((rule) => (
+            <RuleCard
+              key={rule.id}
+              rule={rule}
+              currency={s.profile.currency}
+              stakeUnit={stakeUnit}
+            />
+          ))}
+        </div>
+      </section>
 
       <Row className="mt-4">
         <Button icon={ShieldCheck} onClick={() => navigate('/constitution/build?from=active')}>
@@ -147,7 +188,7 @@ export default function Constitution() {
       <Card className="mt-5">
         <Eyebrow>Default risk profile</Eyebrow>
         <Mono className="mt-1.5 block text-[14px]">
-          {money(active.commitments.maxStake, s.profile.currency)} max stake ·{' '}
+          {maxStakeText} {stakeUnit === 'lots' ? 'max volume' : 'max stake'} ·{' '}
           {money(active.commitments.dailyLossLimit, s.profile.currency)} daily loss limit
         </Mono>
       </Card>

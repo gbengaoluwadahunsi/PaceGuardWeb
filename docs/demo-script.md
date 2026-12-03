@@ -58,7 +58,7 @@ If any of these change, the replay test fails before the demo does.
 
 ## Boundaries to state if asked
 
-- Synthetic, labelled data. No live Deriv account, credentials or trades are used.
+- The stage walkthrough uses synthetic, labelled data; no live account is used. The optional sync imports **closed history** from a Deriv **Demo** account only (real-money accounts are rejected), or pastes an MT5 history report. It is not continuous live monitoring.
 - Read-only: PaceGuard never places, blocks or recommends trades.
 - It describes observable behaviour; it does not infer emotion, diagnose or predict outcomes.
 - Live Deriv trade ingestion is a production follow-up (OAuth token exchange is scaffolded in `apps/api`).

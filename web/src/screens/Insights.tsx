@@ -29,6 +29,7 @@ import {
   money,
   riskLabel,
   ruleLabel,
+  round2,
 } from '../core/lib/format';
 
 export default function Insights() {
@@ -58,6 +59,9 @@ export default function Insights() {
   const f = a.features;
   const b = a.baseline;
   const maxStake = active?.commitments.maxStake ?? 2;
+  const stakeUnit = s.deriv?.platform === 'mt5' ? 'lots' : undefined;
+  const stakeText = (n: number) =>
+    stakeUnit === 'lots' ? `${round2(n)} lots` : money(n, s.profile.currency);
   const level = Math.max(0, Math.min(1, f.stakeMedian / Math.max(maxStake, 0.01)));
   const risk = riskLabel(maxStake);
   const latestSessionId = getLatestSessionId(s);
@@ -116,8 +120,8 @@ export default function Insights() {
           <Meter pct={Math.min(100, (b.sampleCount / Math.max(b.minSample, 1)) * 100)} />
           <div className="mt-3">
             <MetricLine
-              k="Median stake"
-              v={b.stakeMedian != null ? money(b.stakeMedian, s.profile.currency) : '—'}
+              k={stakeUnit === 'lots' ? 'Median volume' : 'Median stake'}
+              v={b.stakeMedian != null ? stakeText(b.stakeMedian) : '—'}
             />
             <MetricLine
               k="Median gap between trades"

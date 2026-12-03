@@ -32,4 +32,5 @@ PaceGuard lets a trader write a Trading Constitution, then compares their own tr
 
 - Android preview APK built with EAS: https://expo.dev/accounts/pollecode/projects/paceguard/builds/64b2fd07-7de0-4799-ab77-e7eb684f5102
 - Guided demo, Constitution, evidence, notifications, cooldown, local persistence, Supabase sync, realtime and API code are implemented.
-- Live Deriv trade ingestion remains a production follow-up; it is not required for this demonstration and no live account is used.
+- Read-only import of **closed history** from a Deriv **Demo** account and MT5 trade-history reports is implemented; real-money accounts are rejected.
+- Continuous live Deriv trade monitoring remains a production follow-up; it is not required for this demonstration and no live account is used.

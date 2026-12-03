@@ -152,7 +152,7 @@ export default function Connect() {
         <H3 className="mt-1">{sourceLabel}</H3>
         <Row className="mt-2">
           <Chip label={s.trades.length ? `${s.trades.length} trades` : 'empty'} />
-          <Chip label="Simulated and live are always labelled" />
+          <Chip label="Simulated and synced data are always labelled" />
         </Row>
         <Tiny className="mt-2">
           {current?.lastSyncedAt

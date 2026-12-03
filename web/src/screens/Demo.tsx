@@ -161,14 +161,15 @@ export default function Demo() {
         derivSessionId!,
         commitments,
         currency,
-        isMt5 ? 'lots' : undefined
+        isMt5 ? 'lots' : undefined,
+        s.profile.timezone || 'UTC'
       );
       return { historyCount: r.history.length, frames: r.frames, watched: r.watched };
     }
     const r = buildReplay(scenario === 'calm' ? 'calm' : 'escalation', commitments);
     return { historyCount: r.scenario.history.length, frames: r.frames, watched: r.watched };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scenario, isDeriv, isMt5, s.trades, derivSessionId, currency, JSON.stringify(commitments)]);
+  }, [scenario, isDeriv, isMt5, s.trades, derivSessionId, currency, s.profile.timezone, JSON.stringify(commitments)]);
 
   const total = frames.length;
   const frame = step > 0 ? frames[step - 1] : null;

@@ -1,6 +1,6 @@
 # PaceGuard
 
-PaceGuard is a React Native + Expo (TypeScript) mobile demo for behavioural intelligence in self-directed trading. It helps a user write a **Trading Constitution**, observe their own trading activity, compare that activity with personal commitments, and reflect on evidence — without placing, blocking, or recommending trades.
+PaceGuard is a behavioural-intelligence demo for self-directed trading. The current browser app lives in `web/` (Vite + React); the older React Native + Expo app lives at the repo root. It helps a user write a **Trading Constitution**, observe their own trading activity, compare that activity with personal commitments, and reflect on evidence — without placing, blocking, or recommending trades.
 
 Built for the **Codex Malaysia** demo at Deriv HQ on **18 December 2026**.
 
@@ -25,7 +25,7 @@ Built for the **Codex Malaysia** demo at Deriv HQ on **18 December 2026**.
 
 - It does **not** place, block, or recommend trades.
 - It does **not** infer emotion, diagnose a condition, or predict outcomes.
-- It does **not** claim live Deriv trade ingestion; the organizer walkthrough intentionally uses a labelled simulation of a Deriv-style demo session (not connected to a Deriv account).
+- It does **not** continuously monitor a live trading account. The stage walkthrough uses a labelled simulation; the optional sync imports **closed history** from a Deriv **Demo** account (real-money accounts are rejected) or an MT5 trade-history report. Live Deriv ingestion remains a production follow-up.
 - It does **not** present simulated data as real; simulated trades are labelled.
 
 ## Quick start

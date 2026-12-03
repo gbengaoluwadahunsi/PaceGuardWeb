@@ -19,7 +19,7 @@ import {
   Tiny,
 } from '../components/ui';
 import { toast } from '../components/toast';
-import { buildRules, DEFAULT_COMMITMENTS, ruleMeta } from '../core/data/constitution';
+import { buildRules, DEFAULT_COMMITMENTS, isCoreCommitment, ruleMeta } from '../core/data/constitution';
 import { getActiveConstitution, useStore } from '../core/store/useStore';
 import { money, round2 } from '../core/lib/format';
 import type { Commitments } from '../core/types';
@@ -79,12 +79,16 @@ function RiskPicker({
   value,
   onChange,
   currency,
+  stakeUnit,
 }: {
   value: number;
   onChange: (v: number) => void;
   currency: string;
+  stakeUnit?: string;
 }) {
-  const presets = [1, 2, 5, 10];
+  const isLots = stakeUnit === 'lots';
+  const presets = isLots ? [0.01, 0.05, 0.1, 0.5, 1] : [1, 2, 5, 10];
+  const text = (n: number) => (isLots ? `${round2(n)} lots` : money(n, currency));
   return (
     <div>
       <div className="flex flex-wrap gap-2">
@@ -100,21 +104,25 @@ function RiskPicker({
                   : 'rounded-xl border border-line2 bg-panel3 px-4 py-2 font-display text-sm font-bold text-ink transition hover:border-line3'
               }
             >
-              {money(preset, currency)}
+              {text(preset)}
             </button>
           );
         })}
       </div>
       <div className="mt-3">
         <NumRow
-          label="Maximum stake per trade"
-          hint="A commitment, not a target."
+          label={isLots ? 'Maximum volume per trade' : 'Maximum stake per trade'}
+          hint={
+            isLots
+              ? 'MT5 positions are sized in lots. A commitment, not a target.'
+              : 'A commitment, not a target.'
+          }
           value={value}
           onChange={onChange}
-          min={0.5}
-          max={100}
-          step={0.5}
-          display={money(value, currency)}
+          min={isLots ? 0.01 : 0.5}
+          max={isLots ? 50 : 100}
+          step={isLots ? 0.01 : 0.5}
+          display={text(value)}
         />
       </div>
     </div>
@@ -139,6 +147,9 @@ export default function ConstitutionBuild() {
   const set = (patch: Partial<Commitments>) => setC((prev) => ({ ...prev, ...patch }));
   const rules = buildRules(c);
   const cur = s.profile.currency;
+  const stakeUnit = s.deriv?.platform === 'mt5' ? 'lots' : undefined;
+  const coreRules = rules.filter((r) => isCoreCommitment(r.type));
+  const patternRules = rules.filter((r) => !isCoreCommitment(r.type));
 
   const finish = () => {
     const created = activate({
@@ -170,7 +181,12 @@ export default function ConstitutionBuild() {
             This is a commitment, not a target. It anchors the rest of your Constitution.
           </Small>
           <div className="mt-4">
-            <RiskPicker value={c.maxStake} onChange={(v) => set({ maxStake: v })} currency={cur} />
+            <RiskPicker
+              value={c.maxStake}
+              onChange={(v) => set({ maxStake: v })}
+              currency={cur}
+              stakeUnit={stakeUnit}
+            />
           </div>
           <Divider />
           <NumRow
@@ -280,12 +296,37 @@ export default function ConstitutionBuild() {
 
           <Card className="mt-4">
             <Eyebrow>Review</Eyebrow>
-            <H3 className="mt-1">Your commitments</H3>
+            <H3 className="mt-1">
+              {coreRules.length} commitments + {patternRules.length} automatic checks
+            </H3>
+            <Tiny className="mt-1">
+              Only the {coreRules.length} commitments can be breached. The {patternRules.length}{' '}
+              automatic checks are context and never count as breaches.
+            </Tiny>
             <div className="mt-3 flex flex-wrap gap-2.5">
-              {rules.map((r) => {
-                const m = ruleMeta(r, cur);
+              {coreRules.map((r) => {
+                const m = ruleMeta(r, cur, stakeUnit);
                 return (
                   <div key={r.id} className="flex-1 basis-[47%] rounded-xl border border-line bg-panel2 p-3">
+                    <div className="text-[10px] font-bold uppercase leading-4 tracking-[0.12em] text-muted">
+                      {m.label}
+                    </div>
+                    <div className="mt-0.5 font-display text-[17px] font-bold text-ink">
+                      {m.value}
+                    </div>
+                    <div className="text-[11px] leading-4 text-muted">{m.note}</div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-3 text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted">
+              Automatic checks
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2.5">
+              {patternRules.map((r) => {
+                const m = ruleMeta(r, cur, stakeUnit);
+                return (
+                  <div key={r.id} className="flex-1 basis-[47%] rounded-xl border border-line bg-panel2/60 p-3">
                     <div className="text-[10px] font-bold uppercase leading-4 tracking-[0.12em] text-muted">
                       {m.label}
                     </div>
