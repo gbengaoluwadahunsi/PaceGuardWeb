@@ -1,92 +1,118 @@
-@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/fraunces';
 @import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
 @import 'tailwindcss';
 
 @theme {
-  /* Light mode (default) — crisp Apple-inspired surface hierarchy + leaf green */
-  --color-bg: #fbfcfb;
-  --color-bg2: #eef2ee;
-  --color-deep: #f5f7f5;
-  --color-panel: #ffffff;
-  --color-panel2: #f2f5f2;
-  --color-panel3: #e7ede8;
-  --color-panelhi: #dce5dd;
+  /* ------------------------------------------------------------------
+     "The Ledger" — paper and ink by daylight, graphite terminal by night.
+     One electric signal accent. Hairlines do the structure; shadows recede.
+     ------------------------------------------------------------------ */
 
-  --color-ink: #111c16;
-  --color-ink2: #2b3c32;
-  --color-muted: #5a6d62;
-  --color-faint: #7a8b81;
+  /* light mode — warm paper */
+  --color-bg: #f7f5ee;
+  --color-bg2: #efece2;
+  --color-deep: #efede4;
+  --color-panel: #fbfaf5;
+  --color-panel2: #f1eee4;
+  --color-panel3: #e8e3d6;
+  --color-panelhi: #dcd5c4;
 
-  --color-line: rgba(17, 28, 22, 0.08);
-  --color-line2: rgba(17, 28, 22, 0.14);
-  --color-line3: rgba(17, 28, 22, 0.22);
+  --color-ink: #16150f;
+  --color-ink2: #34322a;
+  --color-muted: #5e5b4d;
+  --color-faint: #6f6c5c;
 
-  --color-green: #1e7a48;
-  --color-greendeep: #155c35;
-  --color-greensoft: #dff0e5;
-  --color-olive: #1b7f46;
-  --color-olivedeep: #146236;
-  --color-olivesoft: #176c3b;
-  --color-olivehover: #156939;
-  --color-onolive: #ffffff;
-  --color-gold: #b47b16;
-  --color-cream: #1f3327;
+  --color-line: rgba(22, 21, 15, 0.11);
+  --color-line2: rgba(22, 21, 15, 0.2);
+  --color-line3: rgba(22, 21, 15, 0.32);
 
-  --color-ok: #168044;
-  --color-warn: #b45309;
-  --color-attention: #c2410c;
-  --color-danger: #c8372d;
-  --color-info: #0369a1;
+  --color-green: #0f5c38;
+  --color-greendeep: #0a4630;
+  --color-greensoft: #d9ead9;
+  --color-olive: #14653c;
+  --color-olivedeep: #0b472a;
+  --color-olivesoft: #0f5432;
+  --color-olivehover: #0e4f30;
+  --color-onolive: #f7f6ee;
 
-  --shadow-card: 0 1px 2px rgba(17, 28, 22, 0.04), 0 6px 20px -12px rgba(17, 28, 22, 0.08);
-  --shadow-hero: 0 1px 3px rgba(17, 28, 22, 0.05), 0 18px 42px -22px rgba(17, 28, 22, 0.12);
-  --shadow-primary: 0 1px 2px rgba(17, 28, 22, 0.08), 0 8px 20px -8px rgba(27, 127, 70, 0.42);
+  --color-action: #16150f;
+  --color-actionhover: #2c2b22;
+  --color-onaction: #f7f6ee;
+  --color-signal: #c9f24c;
 
-  --font-display: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --color-gold: #97690f;
+  --color-cream: #1c2b1f;
+
+  --color-ok: #0e7a44;
+  --color-warn: #98580a;
+  --color-attention: #b3470c;
+  --color-danger: #b8302a;
+  --color-info: #0a5a86;
+
+  --shadow-card: 0 0 0 1px rgba(22, 21, 15, 0.02), 0 1px 1px rgba(22, 21, 15, 0.03);
+  --shadow-hero: 0 1px 2px rgba(22, 21, 15, 0.04), 0 28px 60px -44px rgba(22, 21, 15, 0.4);
+  --shadow-primary: 0 1px 0 rgba(22, 21, 15, 0.22);
+
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
   --font-body: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --radius-xl2: 1.25rem;
+  /* sharper instrument geometry, applied globally */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 7px;
+  --radius-xl: 9px;
+  --radius-2xl: 11px;
+  --radius-3xl: 14px;
 }
 
 :root[data-theme='dark'] {
-  --color-bg: #0a1d14;
-  --color-bg2: #0c2318;
-  --color-deep: #06110c;
-  --color-panel: #102a1d;
-  --color-panel2: #143323;
-  --color-panel3: #1a3f2b;
-  --color-panelhi: #1e4a33;
+  /* dark mode — graphite terminal */
+  --color-bg: #0d0f0b;
+  --color-bg2: #11140e;
+  --color-deep: #080907;
+  --color-panel: #141711;
+  --color-panel2: #191d15;
+  --color-panel3: #20251a;
+  --color-panelhi: #2b3223;
 
-  --color-ink: #eef2e7;
-  --color-ink2: #d2dccd;
-  --color-muted: #9db09d;
-  --color-faint: #75897a;
+  --color-ink: #f0f1e6;
+  --color-ink2: #d3d6c6;
+  --color-muted: #a2a795;
+  --color-faint: #8b9080;
 
-  --color-line: rgba(226, 240, 226, 0.1);
-  --color-line2: rgba(226, 240, 226, 0.18);
-  --color-line3: rgba(226, 240, 226, 0.28);
+  --color-line: rgba(240, 241, 230, 0.12);
+  --color-line2: rgba(240, 241, 230, 0.21);
+  --color-line3: rgba(240, 241, 230, 0.34);
 
-  --color-green: #4f7d66;
-  --color-greendeep: #3a6350;
-  --color-greensoft: #2a5039;
-  --color-olive: #b7c96a;
-  --color-olivedeep: #8fae3b;
-  --color-olivesoft: #d6e29a;
-  --color-olivehover: #d6e29a;
-  --color-onolive: #0a1d14;
-  --color-gold: #e2c98a;
-  --color-cream: #f0e7cf;
+  --color-green: #7fbf9a;
+  --color-greendeep: #a6d8b8;
+  --color-greensoft: #1b3526;
+  --color-olive: #cdf56a;
+  --color-olivedeep: #b6e84a;
+  --color-olivesoft: #dff9a0;
+  --color-olivehover: #d9ff86;
+  --color-onolive: #0c0e08;
 
-  --color-ok: #8fc9a3;
-  --color-warn: #e2c26a;
-  --color-attention: #e0a96a;
-  --color-danger: #d08a6e;
-  --color-info: #8fb8c9;
+  --color-action: #cdf56a;
+  --color-actionhover: #d9ff86;
+  --color-onaction: #0c0e08;
+  --color-signal: #cdf56a;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 26px -16px rgba(0, 0, 0, 0.55);
-  --shadow-hero: 0 20px 60px -30px rgba(0, 0, 0, 0.8);
-  --shadow-primary: 0 10px 30px -14px rgba(183, 201, 106, 0.55);
+  --color-gold: #e6c87a;
+  --color-cream: #f2ecd3;
+
+  --color-ok: #7ee0a1;
+  --color-warn: #f0c368;
+  --color-attention: #f5a76a;
+  --color-danger: #ff8f80;
+  --color-info: #8cc9ea;
+
+  --shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.28);
+  --shadow-hero: 0 1px 2px rgba(0, 0, 0, 0.4), 0 30px 70px -40px rgba(0, 0, 0, 0.9);
+  --shadow-primary: 0 0 0 1px rgba(205, 245, 106, 0.18), 0 8px 24px -12px rgba(205, 245, 106, 0.45);
 }
 
 @layer base {
@@ -96,31 +122,36 @@
     height: 100%;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     background-color: var(--color-deep);
     color: var(--color-ink);
     font-family: var(--font-body);
+    font-feature-settings: 'cv05' 1, 'ss01' 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     transition: background-color 180ms ease, color 180ms ease;
   }
 
-  ::selection {
-    background: rgba(27, 127, 70, 0.18);
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
   }
 
-  :root[data-theme='dark'] ::selection {
-    background: rgba(183, 201, 106, 0.3);
+  ::selection {
+    background: var(--color-signal);
+    color: var(--color-onaction);
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(17, 28, 22, 0.16) transparent;
-  }
-
-  :root[data-theme='dark'] * {
-    scrollbar-color: #2a5039 transparent;
+    scrollbar-color: var(--color-line3) transparent;
   }
 
   button {
@@ -137,57 +168,104 @@
     color: inherit;
     text-decoration: none;
   }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  html {
+    scroll-padding-top: 5rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-olive);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
 @layer utilities {
+  /* fine ledger paper grid */
+  .ledger-grid {
+    background-image:
+      linear-gradient(to right, var(--color-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  .ledger-grid-fade {
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 20%, transparent 78%);
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 20%, transparent 78%);
+  }
+
+  /* hairline tick ruler along an edge */
+  .tick-rule {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      var(--color-line2) 0,
+      var(--color-line2) 1px,
+      transparent 1px,
+      transparent 8px
+    );
+  }
+
   .app-glow-a {
     background: radial-gradient(
-      ellipse 70% 50% at 80% -10%,
-      rgba(27, 127, 70, 0.08),
-      transparent 65%
+      ellipse 60% 42% at 84% -8%,
+      color-mix(in srgb, var(--color-signal) 14%, transparent),
+      transparent 68%
     );
   }
 
   .app-glow-b {
     background: radial-gradient(
-      ellipse 60% 45% at 10% 105%,
-      rgba(30, 122, 72, 0.05),
-      transparent 60%
+      ellipse 55% 40% at 6% 106%,
+      color-mix(in srgb, var(--color-olive) 8%, transparent),
+      transparent 62%
     );
   }
 
   .dot-grid {
-    background-image: radial-gradient(
-      rgba(17, 28, 22, 0.045) 1px,
-      transparent 1px
-    );
-    background-size: 24px 24px;
-  }
-
-  :root[data-theme='dark'] .app-glow-a {
-    background: radial-gradient(
-      circle at 85% -10%,
-      rgba(79, 125, 102, 0.28),
-      transparent 55%
-    );
-  }
-
-  :root[data-theme='dark'] .app-glow-b {
-    background: radial-gradient(
-      circle at 5% 105%,
-      rgba(143, 174, 59, 0.14),
-      transparent 50%
-    );
-  }
-
-  :root[data-theme='dark'] .dot-grid {
-    background-image: radial-gradient(
-      rgba(226, 240, 226, 0.06) 1px,
-      transparent 1px
-    );
+    background-image: radial-gradient(var(--color-line2) 1px, transparent 1px);
+    background-size: 22px 22px;
   }
 
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+
+  /* one restrained entrance, honours reduced-motion above */
+  .rise-in {
+    animation: rise-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .rise-in-1 {
+    animation-delay: 70ms;
+  }
+
+  .rise-in-2 {
+    animation-delay: 140ms;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

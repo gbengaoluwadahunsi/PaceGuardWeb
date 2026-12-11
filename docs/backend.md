@@ -4,9 +4,9 @@ PaceGuard now has three backend layers:
 
 1. **Supabase Auth + Postgres** — accounts, RLS, normalized data, snapshot sync.
 2. **Fastify API (`apps/api`)** — trusted server for verified user routes, Constitution/activity/intervention APIs, and Deriv OAuth token exchange.
-3. **On-device engine** — deterministic behavioural analysis and local-first persistence.
+3. **Browser engine** — deterministic behavioural analysis and local-first persistence.
 
-The mobile app still works without any backend configured (local mode). Supabase and the Fastify API are optional for the demo.
+The web app still works without any backend configured (local mode). Supabase and the Fastify API are optional for the demo.
 
 ## Fastify API
 
@@ -90,15 +90,12 @@ Deriv’s current OAuth endpoints, scopes and payload schemas must be verified i
 - `/notifications` lists prompts, marks read, and links to the evidence screen.
 - Notifications sync to the `notifications` table.
 
-## Maestro E2E
+## Verification
 
-Flows live in `.maestro/flows`:
-
-```bash
-maestro test .maestro/flows
-```
-
-Covered: onboarding/consent, Constitution activation, escalation scenario/evidence, notifications, voluntary cooldown.
+The root Vitest suite (32 tests across 8 files) covers the engine, replay, Deriv merge and
+stream parsing, MT5 parsing, patterns and validation. The API has its own Vitest suite.
+There is no Maestro/E2E suite in the current web repo; verify the affected screen manually
+in the browser with no console errors before calling a change complete.
 
 ## Still deferred
 
@@ -120,7 +117,7 @@ supabase/migrations/0004_patterns.sql
 
 ## Security
 
-- Anon key in the mobile app; service-role key only in the API.
+- Anon key in the web client; service-role key only in the API.
 - RLS on every user-owned table.
 - Deriv tokens encrypted at rest; no tokens in logs, responses or client storage.
 - `deriv_oauth_states` is server-only.

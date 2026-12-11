@@ -1,8 +1,13 @@
 <!--
 Sync Impact Report
-- Version change: 2.0.0 → 2.1.0
-- Modified principles: I. Mobile-First, Local-First now permits an optional trusted API
-- Added sections: Fastify API, Deriv OAuth token handling, realtime sync, Maestro E2E
+- Version change: 2.1.0 → 3.0.0
+- Modified principles: I. Mobile-First, Local-First → I. Browser-First, Local-First.
+  The shipped demonstrator is now a React + Vite web app under `web/`; the original
+  React Native + Expo plan is superseded. Local-first, optional backend, and read-only
+  integrations are unchanged.
+- Modified sections: Technical Constraints (stack, state/storage, environment prefixes,
+  removed the Maestro E2E claim; the current repo has no Maestro flows).
+- Added sections: Agent Skills (`.agents/skills/`) as the spec-driven delivery surface.
 - Removed sections: none
 - Templates requiring updates: none (plan/spec/tasks templates remain compatible)
 - Follow-up TODOs: confirm current Deriv API schemas before live trade ingestion
@@ -12,14 +17,15 @@ Sync Impact Report
 
 ## Core Principles
 
-### I. Mobile-First, Local-First
-The demonstrator MUST be a React Native + Expo (TypeScript) mobile app. The core
+### I. Browser-First, Local-First
+The demonstrator MUST be a React + Vite + TypeScript web app under `web/`. The core
 behavioural loop MUST work without a backend: local persistence is the default and the
-simulator must run entirely on-device. Supabase is permitted as an optional auth,
+simulator must run entirely in the browser. Supabase is permitted as an optional auth,
 snapshot-sync, normalized-data and realtime layer. A trusted Fastify API is permitted for
 server-side routes and provider OAuth/token exchange; it MUST NOT be required for the demo
 flow. Live broker integrations MUST be optional, read-only where possible, and clearly
-separated from the core behavioural loop.
+separated from the core behavioural loop. The original React Native + Expo plan is
+superseded by this principle.
 
 ### II. Determinism and Testability
 The behavioural engine MUST be deterministic and pure: the same ordered input events and
@@ -46,12 +52,12 @@ rendering or large bundle bloat.
 
 ## Technical Constraints
 
-- Stack: Expo + React Native + TypeScript. Navigation via Expo Router.
-- State: Zustand with local AsyncStorage persistence; Supabase snapshot sync is optional.
+- Stack: React 19 + Vite 6 + TypeScript. Navigation via react-router-dom.
+- State: Zustand with `localStorage` persistence; Supabase snapshot sync is optional.
 - Trusted API: Fastify + TypeScript under `apps/api`, using the Supabase service-role key
   only server-side.
 - No secrets or service-role keys in source or client bundles; only public Supabase anon
-  key and project URL via `EXPO_PUBLIC_*` env vars.
+  key and project URL via `VITE_*` (or legacy `EXPO_PUBLIC_*`) env vars.
 - Deriv tokens MUST be exchanged server-side and encrypted at rest with a dedicated key;
   tokens MUST NOT be returned to the client or written to logs.
 - Supabase RLS MUST cover every user-owned table; audit logs MUST be append-only.
@@ -66,13 +72,23 @@ rendering or large bundle bloat.
 - The visual direction is a calm, editorial dark forest-green system with olive and gold
   accents. Status is never conveyed by colour alone.
 
+## Agent Skills
+
+- `.agents/skills/<feature>/SKILL.md` is the delivery surface for every feature. Each
+  skill MUST name its real paths, its boundary tests and its verification commands.
+- `spec-driven-feature` is the entry point: specify → plan → tasks → implement, with a
+  review gate at each transition and a constitution check before implementation.
+- Skills MUST NOT weaken these principles. If a skill and this constitution disagree, the
+  constitution wins and the skill is wrong.
+- Validate skill metadata with `npm run skills:validate` before committing.
+
 ## Development Workflow
 
-- Each feature starts with a spec, then a plan, then tasks.
+- Each feature starts with a spec, then a plan, then tasks. Use `.specify/` and the
+  `spec-driven-feature` skill.
 - Keep commits small and descriptive.
-- A change is complete only when it satisfies the principles above and has been checked on
-  iOS/Android simulator or device where possible, with no console/runtime errors in the
-  affected flow.
+- A change is complete only when it satisfies the principles above, `npm test` and
+  `npm run typecheck` pass, and the affected flow has no console errors in the browser.
 
 ## Governance
 
@@ -81,4 +97,4 @@ file, bumping the version (MAJOR for removed/redefined principles, MINOR for add
 PATCH for clarifications), and noting the change in the Sync Impact Report. All specs and
 plans MUST be checked against these principles; any added complexity MUST be justified.
 
-**Version**: 2.1.0 | **Ratified**: 2026-11-26 | **Last Amended**: 2026-11-26
+**Version**: 3.0.0 | **Ratified**: 2026-11-26 | **Last Amended**: 2026-12-11

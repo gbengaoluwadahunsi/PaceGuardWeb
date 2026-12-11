@@ -86,7 +86,7 @@ function Gauge({
   return (
     <div
       className={cn(
-        'rounded-xl border p-3.5 transition duration-200',
+        'rounded-lg border p-3.5 transition duration-200',
         over
           ? 'border-danger/35 bg-danger/[0.05]'
           : 'border-line bg-panel2/80'
@@ -96,7 +96,7 @@ function Gauge({
         <span className="text-[12px] font-medium text-muted">{label}</span>
         <span
           className={cn(
-            'rounded-full px-2 py-0.5 text-[10.5px] font-semibold tabular-nums',
+            'rounded-[3px] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] tabular-nums',
             over
               ? 'bg-danger/15 text-danger'
               : 'bg-panel3 text-muted'
@@ -107,15 +107,15 @@ function Gauge({
       </div>
       <div
         className={cn(
-          'mt-1.5 font-display text-[1.6rem] font-extrabold leading-none tracking-[-0.03em] tabular-nums',
+          'mt-1.5 font-display text-[1.6rem] font-semibold leading-none tracking-[-0.01em] tabular-nums',
           over ? 'text-danger' : warn ? 'text-warn' : 'text-ink'
         )}
       >
         {display}
       </div>
-      <div className="relative mt-3 h-2.5 overflow-hidden rounded-full bg-panel3">
+      <div className="relative mt-3 h-[5px] overflow-hidden rounded-[1px] bg-panel3">
         <div
-          className={cn('h-full rounded-full transition-all duration-300 ease-out', barColor)}
+          className={cn('h-full rounded-[1px] transition-all duration-300 ease-out', barColor)}
           style={{ width: `${fill * 100}%` }}
         />
         <div
@@ -372,9 +372,9 @@ export default function Demo() {
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
               <div>
                 <Eyebrow>Session progress</Eyebrow>
-                <div className="mt-1 flex items-baseline gap-1.5 font-display text-[1.9rem] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-ink">
+                <div className="mt-1 flex items-baseline gap-1.5 font-display text-[1.9rem] font-semibold leading-none tracking-[-0.01em] tabular-nums text-ink">
                   <span>Trade {step}</span>
-                  <span className="text-base font-semibold text-muted">/ {total}</span>
+                  <span className="text-base font-medium text-muted">/ {total}</span>
                 </div>
                 <Tiny className="mt-1.5">
                   Baseline: {historyCount} earlier trades · {f ? `${Math.round(f.sessionDurationMinutes)}m elapsed` : 'ready'}
@@ -385,7 +385,7 @@ export default function Demo() {
                 <Eyebrow>Net result</Eyebrow>
                 <div
                   className={cn(
-                    'mt-1 font-display text-[1.9rem] font-extrabold leading-none tracking-[-0.03em] tabular-nums',
+                    'mt-1 font-display text-[1.9rem] font-semibold leading-none tracking-[-0.01em] tabular-nums',
                     f && f.netProfit < 0 ? 'text-danger' : 'text-ok'
                   )}
                 >
@@ -453,7 +453,7 @@ export default function Demo() {
                 </Button>
                 {notifyPerm !== 'unsupported' ? (
                   notifyPerm === 'granted' ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-ok/12 px-2.5 py-1 text-[11.5px] font-semibold text-ok">
+                    <span className="inline-flex items-center gap-1.5 rounded-[3px] bg-ok/12 px-2 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.08em] text-ok">
                       <Bell className="h-3.5 w-3.5" />
                       Desktop alerts on
                     </span>
@@ -667,7 +667,7 @@ export default function Demo() {
                     </div>
                     <span
                       className={cn(
-                        'shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums',
+                        'shrink-0 rounded-[3px] px-1.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-[0.06em] tabular-nums',
                         hit
                           ? 'bg-danger/15 text-danger'
                           : 'bg-ok/12 text-ok'
@@ -707,7 +707,7 @@ export default function Demo() {
                       <Mono className="w-7 shrink-0 tabular-nums text-muted">#{n}</Mono>
                       <span
                         className={cn(
-                          'rounded-full px-2 py-0.5 text-[10px] font-bold',
+                          'rounded-[3px] px-1.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-[0.06em]',
                           win
                             ? 'bg-ok/15 text-ok'
                             : t.outcome === 'loss'

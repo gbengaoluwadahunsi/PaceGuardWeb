@@ -14,23 +14,33 @@ export function EventCard({ event }: { event: BehaviouralEvent }) {
   return (
     <button
       onClick={() => event.id && navigate(`/event/${event.id}`)}
-      className="group w-full rounded-2xl border border-line bg-panel p-4 text-left shadow-[var(--shadow-card)] transition duration-150 hover:-translate-y-[1px] hover:border-line2"
+      className="group relative w-full overflow-hidden rounded-xl border border-line bg-panel p-4 pl-[18px] text-left shadow-[var(--shadow-card)] transition duration-150 hover:-translate-y-[1px] hover:border-line2"
     >
+      <span
+        aria-hidden="true"
+        className={
+          positive
+            ? 'absolute inset-y-0 left-0 w-[2px] bg-ok'
+            : trend
+              ? 'absolute inset-y-0 left-0 w-[2px] bg-info'
+              : 'absolute inset-y-0 left-0 w-[2px] bg-danger'
+        }
+      />
       <div className="flex items-start gap-3">
         <div
           className={
             positive
-              ? 'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ok/35 bg-ok/10 text-ok'
+              ? 'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-ok/35 bg-ok/10 text-ok'
               : trend
-                ? 'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-info/35 bg-info/10 text-info'
-                : 'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-danger/35 bg-danger/10 text-danger'
+                ? 'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-info/35 bg-info/10 text-info'
+                : 'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-danger/35 bg-danger/10 text-danger'
           }
         >
           <Icon className="h-4 w-4" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <div className="text-[13.5px] font-bold text-ink">
+            <div className="font-display text-[14.5px] font-semibold leading-snug text-ink">
               {event.title || ruleLabel(event.ruleId)}
             </div>
             <ArrowUpRight className="h-4 w-4 shrink-0 text-faint transition group-hover:text-ink" />
@@ -40,7 +50,9 @@ export function EventCard({ event }: { event: BehaviouralEvent }) {
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <Badge label={insightLabel(event)} tone={tone} dot={!positive} />
-            <span className="text-[11px] text-faint">{timeAgo(event.detectedAt)}</span>
+            <span className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-faint">
+              {timeAgo(event.detectedAt)}
+            </span>
           </div>
         </div>
       </div>

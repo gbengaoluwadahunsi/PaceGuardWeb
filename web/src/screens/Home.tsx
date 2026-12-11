@@ -103,9 +103,10 @@ export default function Home() {
       {cd ? (
         <button
           onClick={() => navigate('/cooldown')}
-          className="mb-5 flex w-full items-center gap-3.5 rounded-2xl border border-olive/35 bg-olive/[0.07] p-4 text-left shadow-[var(--shadow-card)] transition hover:border-olive/55"
+          className="relative mb-5 flex w-full items-center gap-3.5 overflow-hidden rounded-xl border border-olive/35 bg-olive/[0.07] p-4 pl-[18px] text-left shadow-[var(--shadow-card)] transition hover:border-olive/55"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-olive text-onolive">
+          <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[2px] bg-olive" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-olive text-onolive">
             <Pause className="h-4 w-4" />
           </div>
           <div className="flex-1">
@@ -192,13 +193,14 @@ export default function Home() {
         </div>
 
         <div className="lg:col-span-5">
-          <Card className="flex h-full flex-col justify-between border-olive/25 bg-gradient-to-br from-panel to-panel2/70">
+          <Card className="relative flex h-full flex-col justify-between overflow-hidden border-line2">
+            <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-olive" />
             <div>
               <div className="flex items-center justify-between gap-3">
                 <Eyebrow>Live session replay</Eyebrow>
                 <Badge label="Interactive demo" tone="sim" />
               </div>
-              <H3 className="mt-2 text-[1.25rem]">Watch commitments flip trade by trade.</H3>
+              <H3 className="mt-2 text-[1.35rem]">Watch commitments flip trade by trade.</H3>
               <Small className="mt-1.5">
                 Stream the seeded Deriv-style session through the deterministic engine and watch
                 each risk limit fill toward its boundary.

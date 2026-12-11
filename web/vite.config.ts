@@ -6,6 +6,16 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   envDir: '..',
   envPrefix: ['VITE_', 'EXPO_PUBLIC_'],
-  server: { port: 5173, open: false },
+  server: {
+    port: 5173,
+    open: false,
+    proxy: {
+      '/mt5-bridge': {
+        target: 'http://127.0.0.1:4017',
+        changeOrigin: false,
+        rewrite: (path) => path.replace(/^\/mt5-bridge/, ''),
+      },
+    },
+  },
   build: { outDir: 'dist' },
 });

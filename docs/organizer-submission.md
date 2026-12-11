@@ -12,7 +12,7 @@ PaceGuard lets a trader write a Trading Constitution, then compares their own tr
 
 - Video: `dist/PaceGuard-walkthrough.mp4` (25 seconds, silent).
 - Stills: `dist/PaceGuard-walkthrough-title.png`, `dist/PaceGuard-walkthrough-demo.png`, `dist/PaceGuard-walkthrough-breach.png`.
-- APK: https://expo.dev/accounts/pollecode/projects/paceguard/builds/64b2fd07-7de0-4799-ab77-e7eb684f5102
+- Web app: the current demo runs from `web/` (React + Vite); `npm run build` produces the deployable build.
 
 ## What to send
 
@@ -30,7 +30,7 @@ PaceGuard lets a trader write a Trading Constitution, then compares their own tr
 
 ## Current status
 
-- Android preview APK built with EAS: https://expo.dev/accounts/pollecode/projects/paceguard/builds/64b2fd07-7de0-4799-ab77-e7eb684f5102
+- Web app (React + Vite + TypeScript) is the current demo; `npm test` is green (32 tests, 8 files) and `npm run typecheck` passes.
 - Guided demo, Constitution, evidence, notifications, cooldown, local persistence, Supabase sync, realtime and API code are implemented.
 - Read-only import of **closed history** from a Deriv **Demo** account and MT5 trade-history reports is implemented; real-money accounts are rejected.
-- Continuous live Deriv trade monitoring remains a production follow-up; it is not required for this demonstration and no live account is used.
+- Continuous server-side Deriv trade ingestion remains a production follow-up; the browser supports a read-only Deriv Demo closed-trade sync for the stage. No live account is required for this demonstration.

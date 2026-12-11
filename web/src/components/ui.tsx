@@ -52,7 +52,7 @@ export function Eyebrow({
   return (
     <div
       className={cn(
-        'text-[11px] font-semibold uppercase tracking-[0.14em] text-muted',
+        'font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-faint',
         className
       )}
     >
@@ -71,7 +71,7 @@ export function H1({
   return (
     <h1
       className={cn(
-        'font-display text-[1.9rem] font-extrabold leading-[1.12] tracking-[-0.03em] text-ink',
+        'font-display text-[1.9rem] font-semibold leading-[1.08] tracking-[-0.015em] text-ink text-balance',
         className
       )}
     >
@@ -90,7 +90,7 @@ export function H2({
   return (
     <h2
       className={cn(
-        'font-display text-2xl font-bold leading-tight tracking-[-0.02em] text-ink',
+        'font-display text-2xl font-semibold leading-tight tracking-[-0.01em] text-ink text-balance',
         className
       )}
     >
@@ -107,7 +107,7 @@ export function H3({
   className?: string;
 }) {
   return (
-    <h3 className={cn('font-display text-lg font-bold text-ink', className)}>
+    <h3 className={cn('font-display text-lg font-semibold text-ink', className)}>
       {children}
     </h3>
   );
@@ -183,7 +183,7 @@ export function Card({
       id={id}
       onClick={onClick}
       className={cn(
-        'rounded-2xl border p-5',
+        'rounded-xl border p-5',
         hero
           ? 'border-line2 bg-panel shadow-[var(--shadow-hero)]'
           : flat
@@ -211,13 +211,13 @@ export function Badge({
   className?: string;
 }) {
   const tones: Record<BadgeTone, string> = {
-    neutral: 'border-line2 bg-panel3 text-muted',
-    ok: 'border-ok/35 bg-ok/10 text-ok',
-    warn: 'border-warn/35 bg-warn/10 text-warn',
-    attention: 'border-attention/40 bg-attention/10 text-attention',
-    elevated: 'border-danger/45 bg-danger/10 text-danger',
-    sim: 'border-line2 bg-panel3 text-ink2',
-    live: 'border-olive/40 bg-olive/10 text-olivesoft',
+    neutral: 'border-line2 bg-panel2 text-muted',
+    ok: 'border-ok/40 bg-ok/10 text-ok',
+    warn: 'border-warn/40 bg-warn/10 text-warn',
+    attention: 'border-attention/45 bg-attention/10 text-attention',
+    elevated: 'border-danger/50 bg-danger/10 text-danger',
+    sim: 'border-dashed border-line3 bg-transparent text-ink2',
+    live: 'border-olive/45 bg-olive/10 text-olivesoft',
   };
   const dots: Record<BadgeTone, string> = {
     neutral: 'bg-muted',
@@ -231,7 +231,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-semibold',
+        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-[3px] border px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.08em]',
         tones[tone],
         className
       )}
@@ -254,7 +254,7 @@ export function Chip({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border border-line2 bg-panel3 px-3 py-1 text-[11.5px] font-semibold text-ink2',
+        'inline-flex items-center gap-1.5 rounded-[3px] border border-line bg-panel2 px-2.5 py-1 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink2',
         className
       )}
     >
@@ -266,7 +266,7 @@ export function Chip({
 
 /* ---------------------------------------------------------------- actions */
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'invert';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 export function Button({
@@ -283,17 +283,18 @@ export function Button({
 }) {
   const variants: Record<ButtonVariant, string> = {
     primary:
-      'bg-olive text-onolive hover:bg-olivehover shadow-[var(--shadow-primary)]',
+      'bg-action text-onaction hover:bg-actionhover shadow-[var(--shadow-primary)]',
     secondary:
       'border border-line2 bg-panel text-ink shadow-xs hover:border-line3 hover:bg-panel2',
     ghost: 'text-muted hover:bg-panel3/70 hover:text-ink',
     danger:
       'border border-danger/45 bg-danger/10 text-danger hover:bg-danger/20',
+    invert: 'bg-bg text-ink hover:bg-bg2',
   };
   const sizes: Record<ButtonSize, string> = {
-    sm: 'px-3 py-1.5 text-[12.5px] gap-1.5 rounded-lg',
-    md: 'px-4 py-2.5 text-[13.5px] gap-2 rounded-xl',
-    lg: 'px-5 py-3 text-[15px] gap-2 rounded-xl',
+    sm: 'px-3 py-1.5 text-[12.5px] gap-1.5 rounded-md',
+    md: 'px-4 py-2.5 text-[13.5px] gap-2 rounded-lg',
+    lg: 'px-5 py-3 text-[15px] gap-2 rounded-lg',
   };
   return (
     <button
@@ -384,17 +385,21 @@ export function Stat({
     elevated: 'text-danger',
   } as const;
   return (
-    <div className="min-w-[140px] flex-1 rounded-2xl border border-line bg-panel p-4 shadow-[var(--shadow-card)]">
+    <div className="relative min-w-[140px] flex-1 overflow-hidden rounded-xl border border-line bg-panel p-4">
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-olive/70 via-olive/25 to-transparent"
+      />
       <Eyebrow>{label}</Eyebrow>
       <div
         className={cn(
-          'mt-1.5 font-display text-[1.6rem] font-extrabold tracking-[-0.03em] tabular-nums',
+          'mt-2 font-display text-[1.7rem] font-semibold leading-none tracking-[-0.01em] tabular-nums',
           tones[tone]
         )}
       >
         {value}
       </div>
-      {sub ? <Tiny className="mt-1">{sub}</Tiny> : null}
+      {sub ? <Tiny className="mt-1.5">{sub}</Tiny> : null}
     </div>
   );
 }
@@ -410,7 +415,7 @@ export function MetricLine({ k, v }: { k: string; v: ReactNode }) {
 
 export function Fact({ k, v }: { k: string; v: string }) {
   return (
-    <div className="min-w-[130px] flex-1 rounded-xl border border-line bg-panel2/80 p-3">
+    <div className="min-w-[130px] flex-1 rounded-lg border border-line bg-panel2/60 p-3">
       <Eyebrow>{k}</Eyebrow>
       <div className="mt-1 text-[13px] font-semibold tabular-nums text-ink">{v}</div>
     </div>
@@ -430,7 +435,7 @@ export function EmptyState({
 }) {
   return (
     <Card className="flex flex-col items-center py-10 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-line2 bg-panel3">
+      <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-line2 bg-panel2">
         <Icon className="h-6 w-6 text-olive" />
       </div>
       <H3 className="mt-4">{title}</H3>
@@ -460,7 +465,7 @@ export function ListRow({
       {Icon ? (
         <div
           className={cn(
-            'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line2 bg-panel3',
+            'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line2 bg-panel2',
             danger && 'text-danger'
           )}
         >
@@ -476,7 +481,7 @@ export function ListRow({
   );
 
   const className =
-    'flex w-full items-center gap-3 rounded-2xl border border-line bg-panel p-3.5 text-left shadow-[var(--shadow-card)] transition duration-150';
+    'flex w-full items-center gap-3 rounded-xl border border-line bg-panel p-3.5 text-left shadow-[var(--shadow-card)] transition duration-150';
   if (onClick) {
     return (
       <button
@@ -503,7 +508,7 @@ export function Field({
 }) {
   return (
     <label className="block">
-      <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+      <span className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-faint">
         {label}
       </span>
       <div className="mt-1.5">{children}</div>
@@ -513,7 +518,7 @@ export function Field({
 }
 
 const controlClass =
-  'w-full rounded-xl border border-line2 bg-bg px-3 py-2.5 text-sm text-ink placeholder:text-faint outline-none transition focus:border-olive/50 focus:ring-2 focus:ring-olive/20';
+  'w-full rounded-md border border-line2 bg-panel px-3 py-2.5 text-sm text-ink placeholder:text-faint outline-none transition focus:border-olive/60 focus:ring-2 focus:ring-olive/15';
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cn(controlClass, props.className)} />;
@@ -569,9 +574,9 @@ export function SwitchRow({
 
 export function Meter({ pct }: { pct: number }) {
   return (
-    <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-panel3">
+    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-[2px] bg-panel3">
       <div
-        className="h-full rounded-full bg-olive transition-all"
+        className="h-full rounded-[2px] bg-olive transition-all"
         style={{ width: `${Math.max(0, Math.min(100, pct))}%` }}
       />
     </div>
@@ -630,10 +635,10 @@ export function Stepper({
           <div key={label} className="flex flex-1 items-center gap-2">
             <div
               className={cn(
-                'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold',
+                'flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border font-mono text-[11px] font-semibold',
                 active || done
                   ? 'border-olive bg-olive text-onolive'
-                  : 'border-line2 bg-panel3 text-muted'
+                  : 'border-line2 bg-panel2 text-muted'
               )}
             >
               {n}

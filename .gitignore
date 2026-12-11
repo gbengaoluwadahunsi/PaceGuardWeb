@@ -10,3 +10,9 @@ yarn-debug.*
 yarn-error.*
 .DS_Store
 *.orig.*
+
+# local alert service state (VAPID private key, subscriptions)
+.data/
+
+# large third-party design skill kept local only (35 MB)
+.agents/skills/design-taste-frontend/

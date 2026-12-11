@@ -1,5 +1,9 @@
 import { storage as AsyncStorage } from './storage';
-import type { DerivConnectionState, Outcome, Trade } from '../types';
+import {
+  normalizeProfitTable,
+  type DerivProfitTableTx,
+} from './derivNormalize';
+import type { DerivConnectionState, Trade } from '../types';
 
 const DERIV_TOKEN_KEY = 'paceguard:deriv_demo_token';
 const DERIV_APP_ID_KEY = 'paceguard:deriv_app_id';
@@ -30,30 +34,12 @@ type DerivOtpResponse = {
   errors?: Array<{ message?: string }>;
 };
 
-type DerivProfitTableTx = {
-  contract_id?: number | string;
-  buy_price?: number | string;
-  sell_price?: number | string;
-  payout?: number | string;
-  purchase_time?: number;
-  sell_time?: number;
-  shortcode?: string;
-  longcode?: string;
-  symbol?: string;
-  underlying_symbol?: string;
-  transaction_id?: number | string;
-};
-
 type DerivProfitTableRes = {
   profit_table?: {
     transactions?: DerivProfitTableTx[];
   };
   error?: { message?: string; code?: string };
 };
-
-function round2(n: number): number {
-  return Math.round((n + Number.EPSILON) * 100) / 100;
-}
 
 export async function saveDerivToken(
   token: string,
@@ -144,65 +130,6 @@ async function derivFetchJson<T>(
   } finally {
     clearTimeout(timer);
   }
-}
-
-function normalizeTransactions(
-  transactions: DerivProfitTableTx[],
-  accountId: string,
-  currency: string
-): Trade[] {
-  const sorted = transactions
-    .filter((tx) => tx.purchase_time && tx.sell_time)
-    .slice()
-    .sort((a, b) => (a.purchase_time ?? 0) - (b.purchase_time ?? 0));
-
-  const trades: Trade[] = [];
-  let sessionIndex = 1;
-  let lastOpenedMs = 0;
-
-  for (let i = 0; i < sorted.length; i++) {
-    const tx = sorted[i];
-    const openedMs = (tx.purchase_time ?? 0) * 1000;
-    const closedMs = (tx.sell_time ?? tx.purchase_time ?? 0) * 1000;
-    if (lastOpenedMs && openedMs - lastOpenedMs > 30 * 60 * 1000) {
-      sessionIndex += 1;
-    }
-    lastOpenedMs = openedMs;
-
-    const stake = round2(Number(tx.buy_price) || 0);
-    const sellPrice = round2(Number(tx.sell_price) || 0);
-    const profit = round2(sellPrice - stake);
-    const outcome: Outcome =
-      profit > 0 ? 'win' : profit < 0 ? 'loss' : 'break_even';
-    const contractId = String(tx.contract_id ?? tx.transaction_id ?? i + 1);
-
-    trades.push({
-      id: `deriv-${accountId}-${contractId}`,
-      userId: accountId,
-      accountId,
-      sessionId: `deriv-${accountId}-s${sessionIndex}`,
-      source: 'deriv',
-      provider: 'deriv-demo',
-      providerContractId: contractId,
-      stake,
-      payout: sellPrice,
-      profit,
-      currency,
-      outcome,
-      openedAt: new Date(openedMs).toISOString(),
-      closedAt: new Date(closedMs).toISOString(),
-      receivedAt: new Date().toISOString(),
-      simulated: false,
-      raw: {
-        shortcode: tx.shortcode,
-        longcode: tx.longcode,
-        symbol: tx.underlying_symbol ?? tx.symbol,
-        transaction_id: tx.transaction_id,
-      },
-    });
-  }
-
-  return trades;
 }
 
 type DerivDemoSession = {
@@ -368,7 +295,7 @@ function fetchProfitTable(
           return;
         }
         if (msg.profit_table) {
-          const trades = normalizeTransactions(
+          const trades = normalizeProfitTable(
             msg.profit_table.transactions ?? [],
             account.accountId,
             account.currency
@@ -538,7 +465,7 @@ export function startDerivDemoStream(
             lastSyncedAt: new Date().toISOString(),
           };
           account = nextAccount;
-          const trades = normalizeTransactions(
+          const trades = normalizeProfitTable(
             msg.profit_table.transactions ?? [],
             nextAccount.accountId,
             nextAccount.currency

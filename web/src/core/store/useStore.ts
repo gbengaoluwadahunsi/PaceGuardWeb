@@ -601,6 +601,7 @@ export const useStore = create<Store>()((set, get) => {
         s.simulator.scenario = null;
         s.simulator.lastRun = null;
       });
+      void get().startDerivLive();
     },
 
     activateConstitution: (draft) => {
