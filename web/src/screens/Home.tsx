@@ -26,6 +26,7 @@ import {
   Tiny,
 } from '../components/ui';
 import { toast } from '../components/toast';
+import { accountProviderLabel } from '../core/lib/accountLabel';
 import {
   getActiveConstitution,
   getActiveCooldown,
@@ -88,7 +89,7 @@ export default function Home() {
         </div>
         <div className="flex items-center gap-2">
           {s.simulator.scenario ? <Badge label="Simulated data" tone="sim" dot /> : null}
-          {s.deriv ? <Badge label={`Deriv Demo · ${s.deriv.accountId}`} tone="live" dot /> : null}
+          {s.deriv ? <Badge label={`${accountProviderLabel(s.deriv)} · ${s.deriv.accountId}`} tone="live" dot /> : null}
           <Button
             variant="secondary"
             size="sm"
@@ -328,7 +329,7 @@ export default function Home() {
       ) : null}
 
       <Tiny className="mt-8 text-center">
-        Behavioural observation, not financial or medical advice.
+        Behavioural observation for traders and brokers, not financial or medical advice.
       </Tiny>
     </div>
   );

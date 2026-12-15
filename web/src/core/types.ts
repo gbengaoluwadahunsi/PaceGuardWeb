@@ -38,7 +38,7 @@ export interface Trade {
   userId: string;
   accountId: string;
   sessionId: string;
-  source: 'simulator' | 'deriv';
+  source: 'simulator' | 'deriv' | 'alpaca';
   provider: string;
   providerContractId: string;
   stake: number;
@@ -344,10 +344,12 @@ export interface DerivConnectionState {
   accountId: string;
   currency: string;
   balance: number;
+  equity?: number;
+  openPositionCount?: number;
   lastSyncedAt: string;
   isVirtual: boolean;
   /** 'mt5' when trades came from an MT5 history report (stakes are lots). */
-  platform?: 'options' | 'mt5';
+  platform?: 'options' | 'mt5' | 'alpaca';
 }
 
 export interface AppState {

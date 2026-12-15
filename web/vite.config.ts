@@ -10,6 +10,11 @@ export default defineConfig({
     port: 5173,
     open: false,
     proxy: {
+      '/alpaca-paper': {
+        target: 'https://paper-api.alpaca.markets',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/alpaca-paper/, ''),
+      },
       '/mt5-bridge': {
         target: 'http://127.0.0.1:4017',
         changeOrigin: false,

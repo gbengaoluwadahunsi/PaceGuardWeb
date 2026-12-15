@@ -85,11 +85,12 @@ export async function syncBackend(
       if (!accounts.has(trade.accountId)) {
         accounts.set(trade.accountId, {
           user_id: userId,
-          provider: trade.source === 'deriv' ? 'deriv' : 'simulator',
+          provider: trade.source,
           provider_account_id: trade.accountId,
-          account_type: trade.simulated ? 'demo' : 'live',
+          account_type: trade.simulated || trade.provider === 'alpaca-paper' ? 'demo' : 'live',
           currency: trade.currency || state.profile.currency || 'USD',
-          is_simulated: trade.simulated || trade.source === 'simulator',
+          is_simulated:
+            trade.simulated || trade.source === 'simulator' || trade.provider === 'alpaca-paper',
         });
       }
     }

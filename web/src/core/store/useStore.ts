@@ -33,11 +33,13 @@ import {
 } from '../lib/deriv';
 import { mergeDerivTrades } from '../lib/derivMerge';
 import { goTo, sendDesktopNotification } from '../lib/desktopNotify';
+import { startAlpacaPaperStream } from '../lib/alpaca';
 
 const KEY = 'paceguard:v1';
 
 let derivStreamStop: (() => void) | null = null;
 let derivStreamAccount: string | null = null;
+let alpacaStreamStop: (() => void) | null = null;
 
 function clone<T>(x: T): T {
   return JSON.parse(JSON.stringify(x)) as T;
@@ -322,6 +324,7 @@ interface Store {
   ingestDerivTrades: (account: DerivConnectionState, trades: Trade[]) => void;
   startDerivLive: () => Promise<void>;
   stopDerivLive: () => void;
+  startAlpacaLive: (key: string, secret: string) => void;
   disconnectDeriv: () => Promise<void>;
   clearActivity: () => void;
   resetDemo: () => void;
@@ -490,7 +493,7 @@ export const useStore = create<Store>()((set, get) => {
         reanalyzeState(s);
       });
       get().stopDerivLive();
-      if (account.platform !== 'mt5') {
+      if (account.platform !== 'mt5' && account.platform !== 'alpaca') {
         void get().startDerivLive();
       }
     },
@@ -502,7 +505,19 @@ export const useStore = create<Store>()((set, get) => {
       }
       const known = new Set(current.trades.map((trade) => trade.id));
       const hasNew = incomingTrades.some((trade) => !known.has(trade.id));
-      if (!hasNew && current.deriv) return;
+      if (!hasNew && current.deriv) {
+        const accountChanged =
+          current.deriv.lastSyncedAt !== account.lastSyncedAt ||
+          current.deriv.balance !== account.balance ||
+          current.deriv.equity !== account.equity ||
+          current.deriv.openPositionCount !== account.openPositionCount;
+        if (accountChanged) {
+          mutate((s) => {
+            if (s.deriv?.accountId === account.accountId) s.deriv = { ...s.deriv, ...account };
+          });
+        }
+        return;
+      }
 
       mutate((s) => {
         if (s.deriv && s.deriv.accountId !== account.accountId) return;
@@ -523,7 +538,7 @@ export const useStore = create<Store>()((set, get) => {
 
     startDerivLive: async () => {
       const conn = get().state.deriv;
-      if (!conn || conn.platform === 'mt5') {
+      if (!conn || conn.platform === 'mt5' || conn.platform === 'alpaca') {
         if (derivStreamStop) get().stopDerivLive();
         set({ derivLive: { status: 'idle' } });
         return;
@@ -555,12 +570,30 @@ export const useStore = create<Store>()((set, get) => {
         derivStreamStop = null;
       }
       derivStreamAccount = null;
+      if (alpacaStreamStop) {
+        alpacaStreamStop();
+        alpacaStreamStop = null;
+      }
       set({ derivLive: { status: 'stopped' } });
+    },
+
+    startAlpacaLive: (key, secret) => {
+      get().stopDerivLive();
+      set({ derivLive: { status: 'connecting' } });
+      alpacaStreamStop = startAlpacaPaperStream(key, secret, {
+        onData: (snapshot) => {
+          get().ingestDerivTrades(snapshot.account, snapshot.trades);
+          set({ derivLive: { status: 'live' } });
+        },
+        onStatus: (status, detail) => set({ derivLive: { status, detail } }),
+      });
     },
 
     disconnectDeriv: async () => {
       get().stopDerivLive();
-      await clearDerivToken();
+      if (!get().state.deriv?.platform || get().state.deriv?.platform === 'options') {
+        await clearDerivToken();
+      }
       mutate((s) => {
         s.deriv = null;
         s.trades = [];

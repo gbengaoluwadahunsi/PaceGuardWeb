@@ -35,6 +35,8 @@ import {
   saveDerivToken,
 } from '../core/lib/deriv';
 import { parseMt5History } from '../core/lib/mt5';
+import { fetchAlpacaPaperSnapshot } from '../core/lib/alpaca';
+import { accountProviderLabel } from '../core/lib/accountLabel';
 import {
   startMt5BridgeStream,
   stopMt5BridgeStream,
@@ -56,11 +58,18 @@ export default function Connect() {
   const startDerivLive = useStore((x) => x.startDerivLive);
   const stopDerivLive = useStore((x) => x.stopDerivLive);
   const ingestDerivTrades = useStore((x) => x.ingestDerivTrades);
+  const startAlpacaLive = useStore((x) => x.startAlpacaLive);
 
   const [token, setToken] = useState('');
   const [appId, setAppId] = useState('');
   const [busy, setBusy] = useState(false);
   const [derivError, setDerivError] = useState('');
+  const [providerChoice, setProviderChoice] = useState<'deriv' | 'alpaca'>(() =>
+    import.meta.env.DEV && s.deriv?.platform === 'alpaca' ? 'alpaca' : 'deriv'
+  );
+  const [alpacaKey, setAlpacaKey] = useState('');
+  const [alpacaSecret, setAlpacaSecret] = useState('');
+  const [alpacaError, setAlpacaError] = useState('');
 
   const [mt5Text, setMt5Text] = useState('');
   const [mt5Error, setMt5Error] = useState('');
@@ -166,6 +175,30 @@ export default function Connect() {
     }
   };
 
+  const connectAlpaca = async () => {
+    const key = alpacaKey.trim();
+    const secret = alpacaSecret.trim();
+    if (!key || !secret) {
+      setAlpacaError('Enter your Alpaca Paper API key and secret.');
+      return;
+    }
+    setBusy(true);
+    setAlpacaError('');
+    try {
+      const snapshot = await fetchAlpacaPaperSnapshot(key, secret);
+      loadDerivTrades(snapshot.account, snapshot.trades);
+      startAlpacaLive(key, secret);
+      setAlpacaKey('');
+      setAlpacaSecret('');
+      toast(`Connected to Alpaca Paper · ${snapshot.trades.length} closed trades from ${snapshot.fillCount} fills.`);
+      navigate('/home');
+    } catch (error) {
+      setAlpacaError(error instanceof Error ? error.message : 'Could not connect to Alpaca Paper.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const importMt5 = () => {
     if (!mt5Text.trim()) {
       setMt5Error('Paste a Deriv MT5 trade history report first.');
@@ -201,7 +234,7 @@ export default function Connect() {
       : s.simulator.scenario === 'calm'
         ? 'Calm session (simulated)'
         : current
-          ? `${current.platform === 'mt5' ? 'Deriv MT5' : 'Deriv'} demo · ${current.accountId}` +
+          ? `${accountProviderLabel(current)} · ${current.accountId}` +
             (current.platform !== 'mt5' ? ` (${money(current.balance, current.currency)})` : '')
           : 'No data loaded';
   const liveOn =
@@ -224,6 +257,8 @@ export default function Connect() {
       : derivLive.status === 'error'
         ? 'warn'
         : 'neutral';
+  const isOptionsAccount = Boolean(current && (current.platform === 'options' || !current.platform));
+  const isAlpacaAccount = current?.platform === 'alpaca';
 
   return (
     <div>
@@ -239,7 +274,7 @@ export default function Connect() {
         <Row className="mt-2">
           <Chip label={s.trades.length ? `${s.trades.length} trades` : 'empty'} />
           <Chip label="Simulated and synced data are always labelled" />
-          {current && current.platform !== 'mt5' ? (
+          {current && (isOptionsAccount || isAlpacaAccount) ? (
             <Badge
               label={liveLabel}
               tone={liveTone}
@@ -251,13 +286,13 @@ export default function Connect() {
           {current?.lastSyncedAt
             ? `Last synced ${fmtDateTime(current.lastSyncedAt)}`
             : 'PaceGuard never trades, executes or moves money.'}
-          {current && current.platform !== 'mt5' ? ` · ${liveLabel}` : ''}
+          {current && (isOptionsAccount || isAlpacaAccount) ? ` · ${liveLabel}` : ''}
           {derivLive.status === 'error' && derivLive.detail
             ? ` · ${derivLive.detail}`
             : ''}
         </Tiny>
         <Row className="mt-3.5">
-          {current && current.platform !== 'mt5' ? (
+          {isOptionsAccount ? (
             <Button
               icon={RefreshCw}
               disabled={busy}
@@ -266,7 +301,7 @@ export default function Connect() {
               {busy ? 'Refreshing…' : 'Refresh trades'}
             </Button>
           ) : null}
-          {current && current.platform !== 'mt5' ? (
+          {isOptionsAccount ? (
             <Button
               icon={Radio}
               variant="secondary"
@@ -345,6 +380,29 @@ export default function Connect() {
         </div>
       </section>
 
+      <section className="mt-6">
+        <Eyebrow>Choose a trading source</Eyebrow>
+        <Small className="mt-1">Use either your Deriv demo data or an Alpaca paper account with the same PaceGuard rules.</Small>
+        <Row className="mt-2">
+          <Button
+            variant={providerChoice === 'deriv' ? 'primary' : 'secondary'}
+            onClick={() => setProviderChoice('deriv')}
+          >
+            Deriv Demo / MT5
+          </Button>
+          {import.meta.env.DEV ? (
+            <Button
+              variant={providerChoice === 'alpaca' ? 'primary' : 'secondary'}
+              onClick={() => setProviderChoice('alpaca')}
+            >
+              Alpaca Paper
+            </Button>
+          ) : null}
+        </Row>
+      </section>
+
+      {providerChoice === 'deriv' ? (
+        <>
       <section className="mt-6">
         <Eyebrow>Live Deriv MT5 demo</Eyebrow>
         <Small className="mt-1">
@@ -483,6 +541,66 @@ export default function Connect() {
         </Card>
       </section>
 
+        </>
+      ) : (
+        <section className="mt-6">
+          <Eyebrow>Alpaca Paper Trading</Eyebrow>
+          <Small className="mt-1">
+            Connect a paper-only account. PaceGuard reads your filled orders, calculates closed-position P&amp;L, and applies the same Constitution rules used for Deriv.
+          </Small>
+          <Card className="mt-2">
+            {current?.platform === 'alpaca' ? (
+              <div className="mb-3 rounded-lg border border-line bg-panel2 p-3">
+                <Row>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[13.5px] font-bold text-ink">Alpaca Paper · {current.accountId.slice(0, 8)}</div>
+                    <Small className="mt-0.5">
+                      {money(current.balance, current.currency)} cash · {money(current.equity ?? current.balance, current.currency)} equity · {current.openPositionCount ?? 0} open positions
+                    </Small>
+                  </div>
+                  <Badge label={derivLive.status === 'live' ? 'Syncing' : liveLabel} tone={liveTone} dot={derivLive.status === 'live'} />
+                </Row>
+              </div>
+            ) : null}
+            <div className="space-y-3">
+              <Field label="Paper API key" hint="Use the key from Alpaca's Paper Trading dashboard.">
+                <Input
+                  value={alpacaKey}
+                  onChange={(event) => setAlpacaKey(event.target.value)}
+                  placeholder="Paper API key ID"
+                  autoComplete="off"
+                />
+              </Field>
+              <Field label="Paper API secret">
+                <Input
+                  type="password"
+                  value={alpacaSecret}
+                  onChange={(event) => setAlpacaSecret(event.target.value)}
+                  placeholder="Paper API secret"
+                  autoComplete="new-password"
+                />
+              </Field>
+              <Button icon={Link2} onClick={() => void connectAlpaca()} disabled={busy || !alpacaKey.trim() || !alpacaSecret.trim()}>
+                {busy ? 'Connecting…' : 'Connect Alpaca Paper'}
+              </Button>
+              {current?.platform === 'alpaca' && liveOn ? (
+                <Button variant="secondary" icon={Radio} onClick={stopDerivLive}>
+                  Stop paper sync
+                </Button>
+              ) : null}
+              {alpacaError ? (
+                <div className="rounded-lg border border-attention/35 bg-panel3 p-2.5 text-[12px] leading-4 text-attention">
+                  {alpacaError}
+                </div>
+              ) : null}
+              <Tiny>
+                Paper-only endpoint. Credentials stay in memory, are never written to browser storage, and are cleared when the page reloads or you disconnect. This connector is available in the local development app.
+              </Tiny>
+            </div>
+          </Card>
+        </section>
+      )}
+
       <Divider />
 
       <Card>
@@ -511,7 +629,7 @@ export default function Connect() {
       </Card>
 
       <Tiny className="mt-4 text-center">
-        Demo accounts only. PaceGuard is observational software, not a trading system.
+        Demo accounts only. PaceGuard is observational software for traders and brokers, not a trading system.
       </Tiny>
     </div>
   );

@@ -13,6 +13,7 @@ import {
   User,
 } from 'lucide-react';
 import { useTheme } from '../core/lib/theme';
+import { accountProviderLabel } from '../core/lib/accountLabel';
 import { backgroundAlertsEnabled, syncAlertContext } from '../core/lib/push';
 import { getActiveConstitution, useStore } from '../core/store/useStore';
 import { cn } from '../lib/cn';
@@ -256,11 +257,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="flex w-full items-center justify-between rounded-md border border-line bg-panel px-2.5 py-2 text-left transition hover:border-line2"
           >
             {deriv ? (
-              <Badge label={`Deriv · ${deriv.accountId}`} tone="live" dot />
+              <Badge label={`${accountProviderLabel(deriv)} · ${deriv.accountId}`} tone="live" dot />
             ) : simulated ? (
               <Badge label="Simulated · Connect" tone="sim" dot />
             ) : (
-              <Badge label="Connect Deriv Demo" tone="neutral" dot />
+              <Badge label="Connect demo account" tone="neutral" dot />
             )}
           </Link>
           <ThemeToggle />
