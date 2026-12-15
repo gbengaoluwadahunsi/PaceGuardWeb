@@ -2,7 +2,7 @@
 
 **Event:** Friday 18 December 2026, Deriv HQ, Cyberjaya (Codex Malaysia Community)
 **Slot:** 3–5 minute walkthrough, synthetic data only
-**One line:** PaceGuard watches a trader's own risk limits, trade by trade, and shows the evidence. It never places, blocks or recommends a trade.
+**One line:** PaceGuard checks trades against written risk limits, trade by trade, and shows the evidence: a mirror for the trader, an audit trail for the broker. It never places, blocks or recommends a trade.
 
 > **Emphasis for this room.** The organiser asked that the talk show *how an AI coding agent helped build the application*, and most of the audience works in fintech. So the product demo earns the right to the real point: **money rules are exact arithmetic, which is exactly what makes them safe to hand to an agent — every rule has a boundary you can pin with a test.** Budget ~90 seconds for the build story. It is the thesis, not an appendix.
 
@@ -29,7 +29,7 @@ If a Deriv Demo account is synced (Profile → Connect → **Connect & sync Deri
 
 | Time | On screen | Say |
 |---|---|---|
-| 0:00–0:25 | Landing (`/`) | "MT4, MT5 and Deriv give traders charts and fast execution. Nobody loses an account for want of a 21st timeframe — they lose it in 30 minutes of tilt, doubling stakes after a loss and ignoring the stop they set before the session. PaceGuard sits beside the account, read-only, and catches the exact trade where the trader breaks their own plan." |
+| 0:00–0:25 | Landing (`/`) | "MT4, MT5 and Deriv give traders charts and fast execution. Nobody loses an account for want of a 21st timeframe — they lose it in 30 minutes of tilt, doubling stakes after a loss and ignoring the stop they set before the session. PaceGuard sits beside the account, read-only, and catches the exact trade where the trader breaks their own plan. And for brokers, regulators now ask for proof they watch for exactly this, so every flag is a versioned record they can show." |
 | 0:25–0:50 | Constitution (`/constitution`) | "The trader writes their limits down once: $2 max stake, $8 daily loss, 10 trades an hour, 3 losses, 60-second re-entry, 45-minute session. **Seven commitments, each with a number.** Hold that thought — those numbers are why an agent could help me build this." |
 | 0:50–2:05 | Live session (`/demo`) → **Start session** | Let the trades stream. Point at the gauges filling toward each limit. At **trade 9**: "First flag — the trader hit their own three-loss pause point. Down $4.32." At **trade 12**: "Three commitments cross at once: a $2.60 stake against a $2 maximum, the daily loss limit, and a re-entry 12 seconds after a loss." |
 | 2:05–2:35 | Session summary → **Open the evidence** | "Seven of seven crossed. The first warning came three trades before the money limits broke. Every flag carries its evidence: observed value, the trader's limit, the comparison window, the confidence." Then scroll to **What if you'd paused at the first flag?** — "Stopping at trade 9 would have ended the session at −$4.32. The twelve trades after it cost another $4.59. That's arithmetic on trades that happened, not a prediction." |
@@ -94,7 +94,9 @@ Keep these short; this is a meetup, not a judging panel.
 
 **"Does it catch breaches live, or only after an import?"** — It syncs closed trades from a Deriv **Demo** account and from MT5 trade-history reports. The live replay runs each trade through the same deterministic engine as it settles; the Fastify API and Supabase Realtime layers in `apps/api` are scaffolded for continuous monitoring.
 
-**"If it doesn't block trades, won't a tilting trader ignore it?"** — Self-directed traders reject hard lockouts and brokers avoid blocking orders for execution-liability reasons. What traders lack is in-the-moment visibility plus after-the-fact financial proof. "Stopping at trade 9 would have ended at −$4.32; the next twelve trades cost another $4.59" turns discipline into arithmetic rather than advice.
+**"If it doesn't block trades, won't a tilting trader ignore it?"** — Self-directed traders reject hard lockouts and brokers avoid blocking orders for execution-liability reasons. What traders lack is in-the-moment visibility plus after-the-fact financial proof. "Stopping at trade 9 would have ended at −$4.32; the next twelve trades cost another $4.59" turns discipline into arithmetic rather than advice. For the broker, the same flag is the evidence regulators ask for: the rule, the threshold, the trades and the engine version.
+
+**"Is this for traders or for brokers?"** — Both, from the same engine. A trader uses it to see where their plan broke. A broker uses the same versioned evidence to show a regulator that client trading behaviour was monitored. Today it reads Deriv Demo, MT5 demo history and Alpaca Paper; a multi-client broker view is the next step, not something built yet.
 
 **"What did you actually build versus what did Codex build?"** — Answer it plainly: you set every number and every boundary, reviewed every diff, and owned the architecture decision to keep the engine deterministic. The agent carried breadth — edge-case enumeration, test coverage, the Fastify route scaffolding, encrypted Deriv token handling, the MT5 parser.
 

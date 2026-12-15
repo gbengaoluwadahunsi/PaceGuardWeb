@@ -19,22 +19,22 @@ const STEPS = [
     num: '01',
     tag: 'Commit',
     icon: ShieldCheck,
-    title: 'Write your Constitution',
-    body: 'Commit to your max stake, daily loss floor, trade pace and loss-streak pause before emotions enter the session.',
+    title: 'Define a Trading Constitution',
+    body: 'Set max stake, daily loss floor, trade pace and loss-streak pause — as a personal commitment or a broker-managed policy.',
   },
   {
     num: '02',
     tag: 'Connect',
     icon: Activity,
-    title: 'Bring in your closed trades',
-    body: 'Sync read-only from a Deriv Demo account or MT5 demo history — or replay a seeded session offline.',
+    title: 'Bring in closed trades',
+    body: 'Sync read-only from a Deriv Demo account, MT5 demo history, or any supported trading platform.',
   },
   {
     num: '03',
     tag: 'Inspect',
     icon: Eye,
-    title: 'Read plain evidence',
-    body: 'See the exact trade that broke your plan, the metric against your limit, and what pausing at the first flag would have changed.',
+    title: 'Read plain, auditable evidence',
+    body: 'See the exact trade that crossed a limit, the metric against the threshold, and what pausing at the first flag would have changed — every signal traceable to a named rule.',
   },
 ];
 
@@ -129,19 +129,19 @@ export default function Landing() {
                 <span className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted">
                   {deriv
                     ? `Account connected · ${deriv.accountId}`
-                    : 'A mirror for self-directed traders'}
+                    : 'Behavioural guardrails for traders and brokers'}
                 </span>
               </div>
 
               <h1 className="rise-in rise-in-1 mt-5 font-display text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.02em] text-ink text-balance sm:text-[3.6rem] lg:text-[4rem]">
-                Know exactly when you cross{' '}
-                <em className="whitespace-nowrap text-olive">your own</em> trading limits.
+                Know exactly when trading limits{' '}
+                <em className="whitespace-nowrap text-olive">are crossed.</em>
               </h1>
 
               <p className="rise-in rise-in-2 mt-5 max-w-xl text-[15.5px] leading-relaxed text-ink2 sm:text-[16.5px]">
-                Write a pre-session Trading Constitution, import closed trades read-only, and see
-                each one checked against the rules you set — without ever placing, blocking or
-                recommending a trade.
+                Define trading commitments, import closed trades read-only, and see
+                each one checked against the rules — with deterministic, auditable evidence
+                and without ever placing, blocking or recommending a trade.
               </p>
 
               <div className="rise-in rise-in-2 mt-8 flex flex-wrap items-center gap-3">
@@ -291,8 +291,8 @@ export default function Landing() {
                 </h2>
               </div>
               <Small className="max-w-sm">
-                No advice. No signals. Just your own limits, measured against what actually
-                happened.
+                No advice. No signals. Just defined limits, measured against what actually
+                happened — with an audit trail a regulator can follow.
               </Small>
             </div>
 
@@ -413,8 +413,9 @@ export default function Landing() {
             <div className="sm:col-span-8">
               <Eyebrow>Built on evidence</Eyebrow>
               <p className="mt-2 max-w-2xl font-display text-[1.35rem] font-semibold leading-snug text-ink">
-                PaceGuard does not tell you how to trade. It shows you what you actually did
-                against what you said you would do.
+                PaceGuard does not tell anyone how to trade. It shows what actually happened
+                against what was committed to — with deterministic, versioned evidence a trader
+                can reflect on and a broker can report to a regulator.
               </p>
             </div>
             <div className="flex sm:col-span-4 sm:justify-end">
@@ -429,7 +430,7 @@ export default function Landing() {
       <footer className="border-t border-line bg-bg/60 py-5">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 sm:px-8">
           <Tiny className="font-mono uppercase tracking-[0.1em]">
-            PaceGuard · Trading guardrails for self-directed traders
+            PaceGuard · Behavioural trading guardrails
           </Tiny>
           <Tiny>Gbenga Oluwadahunsi · Not financial or medical advice</Tiny>
         </div>

@@ -252,7 +252,8 @@ export default function Insights() {
         <Body className="mt-1.5">
           PaceGuard does not place, block or recommend trades. It does not infer emotion,
           diagnose a condition, or treat a pattern as proof of harm. Every insight shows the
-          evidence and its confidence so you can decide what it means.
+          evidence, its confidence, and the rule version — so traders can reflect and brokers
+          can report.
         </Body>
       </Card>
     </div>

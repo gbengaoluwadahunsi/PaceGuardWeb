@@ -73,7 +73,7 @@ export default function Onboarding() {
                 />
               </div>
               <Eyebrow className="mt-8 text-center">
-                Your trading behaviour · made visible
+                Trading behaviour · made visible and auditable
               </Eyebrow>
               <H1 className="mt-2 text-center text-[2.1rem]">
                 Notice the pattern before it becomes the story.

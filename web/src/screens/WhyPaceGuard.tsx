@@ -29,20 +29,20 @@ const PROBLEMS = [
   {
     num: '01',
     icon: ShieldCheck,
-    title: 'Pre-session limits live only in your head',
-    body: 'Traders tell themselves "max $2 stake, stop at -$8 today", then quietly override it during a losing streak. PaceGuard turns those intentions into a versioned Trading Constitution with 7 measurable commitments plus 4 automatic pattern checks.',
+    title: 'Trading limits are set but not monitored',
+    body: 'Traders commit to "max $2 stake, stop at -$8 today" and brokers set risk policies — but neither has a system that checks observable activity against those limits trade by trade. PaceGuard turns commitments into a versioned Trading Constitution with 7 measurable guardrails plus 4 automatic pattern checks.',
   },
   {
     num: '02',
     icon: TrendingDown,
     title: 'Trade history only shows P/L after the damage is done',
-    body: 'A flat MT5 or Deriv log does not warn you when pace spikes (11 trades/hr), stakes jump 1.5× after a loss, or you re-enter in 12 seconds. PaceGuard flags Trade 9 (−$4.32) — three trades before money limits break — saving −$4.59 in follow-on losses.',
+    body: 'A flat MT5 or Deriv log does not warn anyone when pace spikes (11 trades/hr), stakes jump 1.5× after a loss, or re-entry happens in 12 seconds. PaceGuard flags Trade 9 (−$4.32) — three trades before money limits break — saving −$4.59 in follow-on losses.',
   },
   {
     num: '03',
     icon: Lock,
-    title: 'Self-awareness without lockouts or emotion guesswork',
-    body: 'Brokers should not freeze accounts or make clinical claims about mood. PaceGuard works across Deriv Options and Deriv MT5 as a read-only mirror: plain evidence, confidence levels, and optional voluntary pauses.',
+    title: 'Regulators demand evidence, not just policies',
+    body: 'Consumer Duty and retail protection rules require brokers to demonstrate they monitor client trading behaviour — not just that policies exist. PaceGuard produces deterministic, versioned evidence: every alert traces to a named rule, a threshold, and the specific trades that crossed it.',
   },
 ];
 
@@ -56,8 +56,8 @@ const PLATFORM_ITEMS = [
 const PACEGUARD_ITEMS = [
   'Versioned Trading Constitution before a session',
   'Trade-by-trade checks on 7 commitments + 4 automatic pattern checks',
-  'Evidence-first flags (observed value vs. your limit)',
-  'Counterfactual "what if you paused at first flag" math',
+  'Evidence-first flags (observed value vs. configured limit)',
+  'Auditable alert trail a compliance desk or regulator can follow',
 ];
 
 export default function WhyPaceGuard() {
@@ -76,7 +76,7 @@ export default function WhyPaceGuard() {
       <PageHeader
         eyebrow="Product thesis"
         title="Why PaceGuard"
-        subtitle="Execution platforms give you charts. PaceGuard protects your plan."
+        subtitle="Execution platforms give traders charts. PaceGuard protects the plan — and proves it."
         right={<Badge label="Read-only guardrail" tone="ok" dot />}
       />
 
@@ -84,23 +84,24 @@ export default function WhyPaceGuard() {
       <Card hero>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Eyebrow>The core problem</Eyebrow>
-          <Badge label="Deriv · MT5" tone="sim" />
+          <Badge label="Traders · Brokers" tone="sim" />
         </div>
         <H1 className="mt-2 text-[1.6rem] leading-snug sm:text-[1.85rem]">
-          What happens to the trader between clicks.
+          What happens between clicks — and who can prove they were watching.
         </H1>
         <Body className="mt-2 max-w-3xl text-ink2">
-          MT4, MT5, and Deriv solve <strong className="text-ink">market execution</strong> —
-          indicators, order types, and speed. None of them catch the moment a self-directed trader
-          abandons their own pre-session risk rules mid-session. PaceGuard sits beside your
-          Deriv Demo account (and MT5 history) as a read-only mirror that catches the exact trade
-          where your rules break.
+          Execution platforms solve <strong className="text-ink">market access</strong> —
+          indicators, order types, and speed. None of them catch the moment a trader
+          abandons pre-session risk rules mid-session. And none give a broker auditable proof
+          they were monitoring for it. PaceGuard is a read-only behavioural layer that catches
+          the exact trade where rules break — with deterministic evidence both traders and brokers
+          can act on.
         </Body>
         <div className="mt-4 rounded-xl border border-olive/30 bg-olive/[0.07] px-4 py-3 text-[13px] font-medium text-ink2">
           <span className="font-bold text-olive">In one line: </span>
-          &ldquo;MT4 and MT5 give traders charts and execution — PaceGuard gives them a read-only
-          guardrail that catches the exact trade where they break their own risk plan, with plain
-          evidence and zero trade interference.&rdquo;
+          &ldquo;Execution platforms give traders charts — PaceGuard gives traders and brokers
+          a read-only guardrail that catches the exact trade where risk rules break, with
+          versioned evidence and zero trade interference.&rdquo;
         </div>
         <Row className="mt-4">
           <Button icon={Play} onClick={() => go('/demo')}>
@@ -161,7 +162,7 @@ export default function WhyPaceGuard() {
 
       {/* 3 concrete problems */}
       <section className="mt-7">
-        <Eyebrow className="mb-3">3 gaps in self-directed trading</Eyebrow>
+        <Eyebrow className="mb-3">3 gaps in trading today</Eyebrow>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {PROBLEMS.map((p) => {
             const Icon = p.icon;
@@ -218,13 +219,13 @@ export default function WhyPaceGuard() {
           <Body className="mt-3 text-[13.5px]">
             PaceGuard never places, blocks, or recommends trades. It never infers emotion, diagnoses
             a condition, or predicts market outcomes. Every flagged event cites the observed metric,
-            your own baseline, and confidence — leaving every trading decision in your hands.
+            the configured baseline, and confidence — leaving every trading decision where it belongs.
           </Body>
         </Card>
       </section>
 
       <Tiny className="mt-7 text-center">
-        PaceGuard · Read-only trading guardrails for Deriv &amp; MT5
+        PaceGuard · Behavioural trading guardrails for traders and brokers
       </Tiny>
     </div>
   );

@@ -169,7 +169,7 @@ export default function ConstitutionBuild() {
     <div>
       <PageHeader
         title="Build a Constitution"
-        subtitle="A deliberate pre-session agreement with yourself."
+        subtitle="A deliberate pre-session agreement — personal or broker-managed."
       />
       <Stepper step={step} labels={['Limits', 'Pace & pause', 'Review']} />
 
