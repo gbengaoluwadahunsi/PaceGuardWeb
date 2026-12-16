@@ -49,8 +49,8 @@ commitment it reads. The four automatic checks (`pace_trend`, `stake_trend`,
 ## Verify
 
 ```bash
-npm test
-npm run typecheck
+cd backend && npm test
+cd backend && npm run typecheck
 ```
 
-For API route changes also run `npm test` and `npm run typecheck` in `backend`.
+For API route changes also run `cd backend && npm test && npm run typecheck`.

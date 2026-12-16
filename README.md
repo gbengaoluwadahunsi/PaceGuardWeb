@@ -68,7 +68,7 @@ Run each package from its folder.
 | `frontend/` | `npm run build` | Type-check and build the UI |
 | `frontend/` | `npm run preview` | Preview the production build |
 | `frontend/` | `npm run typecheck` | TypeScript check over the UI |
-| `backend/` | `npm test` | Backend Vitest (65 tests across 15 files) |
+| `backend/` | `npm test` | Backend Vitest (66 tests across 15 files) |
 | `backend/` | `npm run test:watch` | Vitest in watch mode |
 | `backend/` | `npm run typecheck` | TypeScript check over the SDK + API |
 | `backend/` | `npm run dev` | Start the Fastify backend (port 4000) |

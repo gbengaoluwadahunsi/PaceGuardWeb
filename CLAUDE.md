@@ -6,16 +6,16 @@ It holds the non-negotiable rules (deterministic engine, no float arithmetic for
 evidence before interpretation, read-only, no client-side secrets), the real paths, the
 commands and the working conventions.
 
-The full project constitution is `../backend/docs/constitution.md`; `AGENTS.md`
+The full project constitution is `backend/docs/constitution.md`; `AGENTS.md`
 repeats the five rules that must never be broken in a change.
 
 ## Quick orientation
 
-- Deterministic rules engine + SDK: `../backend/src/sdk/engine/index.ts`
-- Fastify API: `../backend/src/` (`/health`, `POST /v1/assess`, commitment parser)
-- Tests: `../backend/tests/` + `../backend/src/*.test.ts` (65 tests, 15 files)
+- Deterministic rules engine + SDK: `backend/src/sdk/engine/index.ts`
+- Fastify API: `backend/src/` (`/health`, `POST /v1/assess`, commitment parser)
+- Tests: `backend/tests/` + `backend/src/*.test.ts` (66 tests, 15 files)
 - UI: `frontend/src/` (React + Vite + TypeScript), imports SDK via `@sdk/*`
-- Agent Skills: `../backend/.agents/skills/` — start with `spec-driven-feature`
+- Agent Skills: `backend/.agents/skills/` — start with `spec-driven-feature`
 
 ## Notes for Claude Code specifically
 

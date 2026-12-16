@@ -86,8 +86,8 @@ Only the seven commitments move `summary.behaviouralState`
 ## Verify
 
 ```bash
-npm test
-npm run typecheck
+cd backend && npm test
+cd backend && npm run typecheck
 ```
 
 If the replay numbers moved, stop and explain what changed in the engine.

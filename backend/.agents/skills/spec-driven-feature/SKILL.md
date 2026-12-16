@@ -63,16 +63,16 @@ separate "later" task. Keep tasks small enough to review as one diff.
 
 ## 6. Verify and report
 
-Run from the repo root:
+Run from each package folder:
 
 ```bash
-npm test
-npm run typecheck
-npm run build
-npm run skills:validate
+cd backend && npm test
+cd backend && npm run typecheck
+cd frontend && npm run build
+cd backend && node scripts/validate-skills.mjs
 ```
 
-For `backend` changes, also run `npm test` and `npm run typecheck` inside `backend`.
+For `backend` changes, also run `cd backend && npm test && npm run typecheck`.
 If a screen changed, open the affected flow and confirm no console errors.
 
 Report: what changed, the boundary test that pins it, the commands you ran, and anything
@@ -80,7 +80,7 @@ you deliberately did not touch.
 
 ## Gotchas
 
-- `npm test` at the root does not cover `backend`.
+- Tests and typecheck run from `backend`; the frontend has no unit tests.
 - `backend/tests/replay.test.ts` pins the live stage demo. A red replay is a finding, not an
   obstacle.
 - Money is decimal-safe; never use raw float arithmetic for aggregation or display.

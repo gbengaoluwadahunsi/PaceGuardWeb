@@ -87,4 +87,31 @@ describe('POST /v1/assess', () => {
       error: 'mixed_simulated_and_live_trades',
     });
   });
+
+  it('adds CORS headers and enforces an optional API key', async () => {
+    const { buildApp } = await import('./app.js');
+    const guarded = await buildApp({ apiKey: 'secret-key', corsOrigin: 'https://broker.example' });
+    try {
+      const preflight = await guarded.inject({ method: 'OPTIONS', url: '/v1/assess' });
+      expect(preflight.statusCode).toBe(204);
+      expect(preflight.headers['access-control-allow-origin']).toBe('https://broker.example');
+
+      const denied = await guarded.inject({
+        method: 'POST',
+        url: '/v1/assess',
+        payload: { trades: escalationTrades() },
+      });
+      expect(denied.statusCode).toBe(401);
+
+      const allowed = await guarded.inject({
+        method: 'POST',
+        url: '/v1/assess',
+        headers: { authorization: 'Bearer secret-key' },
+        payload: { trades: escalationTrades(), sessionId: 'sim-session-current' },
+      });
+      expect(allowed.statusCode).toBe(200);
+    } finally {
+      await guarded.close();
+    }
+  });
 });

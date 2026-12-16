@@ -73,7 +73,7 @@ There is no root package; run each package from its folder.
 
 ```
 cd backend
-npm test            # vitest - 65 tests across 15 files, must stay green
+npm test            # vitest - 66 tests across 15 files, must stay green
 npm run test:watch  # vitest in watch mode
 npm run typecheck   # tsc over the backend SDK + API
 npm run dev         # start the Fastify backend (port 4000)

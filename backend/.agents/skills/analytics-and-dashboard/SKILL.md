@@ -50,6 +50,6 @@ rules; if a number is wrong, fix the engine or the selector, not the screen.
 ## Verify
 
 ```bash
-npm test
-npm run typecheck
+cd backend && npm test
+cd backend && npm run typecheck
 ```

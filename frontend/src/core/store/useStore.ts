@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { storage as AsyncStorage } from '../lib/storage';
 import { analyze, DEFAULT_MIN_SAMPLE } from '@sdk/engine';
 import { generate, SEED } from '@sdk/simulator';
+import { REPLAY_BASE_TIME } from '@sdk/replay';
 import { buildRules, DEFAULT_COMMITMENTS } from '@sdk/data/constitution';
 import { defaultTimezone, nowIso, uid } from '@sdk/lib/format';
 import { constitutionDraftSchema } from '@sdk/lib/validation';
@@ -200,12 +201,13 @@ function reanalyzeState(s: AppState): void {
   const latest = s.trades
     .slice()
     .sort((a, b) => new Date(b.openedAt).getTime() - new Date(a.openedAt).getTime())[0];
+  const allSimulated = s.trades.length > 0 && s.trades.every((t) => t.simulated);
   const result = analyze({
     trades: s.trades,
     constitution: active || { rules: [] },
     sessionId,
     currency: s.profile.currency || 'USD',
-    timezone: s.profile.timezone || 'UTC',
+    timezone: allSimulated ? 'UTC' : s.profile.timezone || 'UTC',
     now: latest ? latest.openedAt : nowIso(),
     minSample: DEFAULT_MIN_SAMPLE,
   });
@@ -226,6 +228,8 @@ interface Store {
   init: () => Promise<void>;
   reanalyze: () => void;
   runScenario: (name: 'escalation' | 'calm') => SimulatedScenario | null;
+  startLiveFeed: (name: 'escalation' | 'calm') => void;
+  ingestTrade: (trade: Trade) => void;
   resetDemo: () => void;
   activateConstitution: (draft: {
     name?: string;
@@ -263,7 +267,10 @@ export const useStore = create<Store>()((set, get) => {
     runScenario: (name) => {
       let sim: SimulatedScenario | null = null;
       mutate((s) => {
-        const result = generate(name, { seed: s.simulator.seed || SEED });
+        const result = generate(name, {
+          seed: s.simulator.seed || SEED,
+          baseTime: REPLAY_BASE_TIME,
+        });
         sim = result;
         const trades = [...result.history, ...result.current].sort(
           (a, b) =>
@@ -280,6 +287,40 @@ export const useStore = create<Store>()((set, get) => {
         reanalyzeState(s);
       });
       return sim;
+    },
+
+    startLiveFeed: (name) => {
+      mutate((s) => {
+        const seed = s.simulator.seed || SEED;
+        const baseline = generate(name, { seed, baseTime: REPLAY_BASE_TIME }).history;
+        s.trades = baseline;
+        s.sessions = deriveSessions(baseline);
+        s.events = [];
+        s.analysis = null;
+        s.simulator = {
+          seed,
+          scenario: name,
+          lastRun: null,
+        };
+      });
+    },
+
+    ingestTrade: (trade) => {
+      mutate((s) => {
+        if (s.trades.some((t) => t.id === trade.id)) return;
+        s.trades.push(trade);
+        s.trades.sort(
+          (a, b) =>
+            new Date(a.openedAt).getTime() - new Date(b.openedAt).getTime()
+        );
+        s.sessions = deriveSessions(s.trades);
+        s.simulator = {
+          ...s.simulator,
+          seed: s.simulator.seed || SEED,
+          lastRun: nowIso(),
+        };
+        reanalyzeState(s);
+      });
     },
 
     resetDemo: () => {

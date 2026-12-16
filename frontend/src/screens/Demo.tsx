@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -130,6 +130,8 @@ export default function Demo() {
   const s = useStore((x) => x.state);
   const activate = useStore((x) => x.activateConstitution);
   const runScenario = useStore((x) => x.runScenario);
+  const startLiveFeed = useStore((x) => x.startLiveFeed);
+  const ingestTrade = useStore((x) => x.ingestTrade);
 
   const active = getActiveConstitution(s);
   const commitments = active?.commitments ?? DEFAULT_COMMITMENTS;
@@ -176,11 +178,47 @@ export default function Demo() {
     return () => window.clearTimeout(id);
   }, [running, step, speed, done]);
 
+  const ensureConstitution = () => {
+    if (!getActiveConstitution(useStore.getState().state)) {
+      activate({
+        name: 'Trading Constitution',
+        intent:
+          'Keep every trade inside my own stake and daily loss limits, and pause after a loss streak.',
+        commitments,
+      });
+    }
+  };
+
   const reset = (next?: ScenarioName, autoStart = false) => {
+    const target = next ?? scenario;
+    ensureConstitution();
+    startLiveFeed(target === 'calm' ? 'calm' : 'escalation');
     setStep(0);
     if (next) setScenario(next);
     setRunning(autoStart);
   };
+
+  const prevStepRef = useRef(step);
+  useEffect(() => {
+    const prev = prevStepRef.current;
+    prevStepRef.current = step;
+    if (step <= prev) return;
+    const fr = frames[step - 1];
+    if (!fr || !fr.crossed.length) return;
+    toast(
+      fr.crossed.length > 1
+        ? `${fr.crossed.length} commitments crossed at trade ${step}`
+        : `${ruleLabel(fr.crossed[0].ruleId)} crossed at trade ${step}`
+    );
+  }, [step, frames]);
+
+  useEffect(() => {
+    if (step <= 0) return;
+    const existing = new Set(useStore.getState().state.trades.map((t) => t.id));
+    for (const fr of frames.slice(0, step)) {
+      if (!existing.has(fr.trade.id)) ingestTrade(fr.trade);
+    }
+  }, [step, frames, ingestTrade]);
 
   const alertFrame = done
     ? frames.find((f) => f.crossed.length > 0)
@@ -215,6 +253,8 @@ export default function Demo() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [history, frames, step, sessionId, JSON.stringify(commitments)]);
   const agentsFlagged = agentReport.findings.filter((x) => x.triggered).length;
+  const persistedTrades = s.trades.filter((t) => t.sessionId === sessionId).length;
+  const persistedEvents = s.events.length;
 
   const recent = frames.slice(Math.max(0, step - 6), step).reverse();
 
@@ -364,7 +404,10 @@ export default function Demo() {
                 ) : (
                   <Button
                     icon={running ? Pause : Play}
-                    onClick={() => setRunning(!running)}
+                    onClick={() => {
+                      if (step === 0) reset(scenario, true);
+                      else setRunning(!running);
+                    }}
                   >
                     {running ? 'Pause' : step ? 'Resume' : 'Start session'}
                   </Button>
@@ -399,6 +442,48 @@ export default function Demo() {
                 ) : null}
               </div>
             </div>
+          </Card>
+
+          <Card>
+            <RowBetween className="mb-3">
+              <div>
+                <Eyebrow>Ingestion pipeline</Eyebrow>
+                <H3 className="mt-1 text-base">Synthetic live feed</H3>
+              </div>
+              <Badge label="Simulated feed" tone="sim" dot />
+            </RowBetween>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {[
+                ['01', 'Receive', 'trade closed', `${persistedTrades} stored`],
+                [
+                  '02',
+                  'Evaluate',
+                  'deterministic engine',
+                  frame ? 'evaluated' : 'waiting',
+                ],
+                ['03', 'Persist', 'localStorage', `${persistedEvents} events`],
+                ['04', 'Alert', 'in-app flags', `${crossedAt.size} crossed`],
+              ].map(([num, title, sub, stat]) => (
+                <div
+                  key={num}
+                  className="rounded-lg border border-line bg-panel2/60 px-3 py-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[9px] tabular-nums text-faint">{num}</span>
+                    <span className="h-1.5 w-1.5 rounded-full bg-olive" />
+                  </div>
+                  <div className="mt-1 text-[12px] font-semibold text-ink">{title}</div>
+                  <div className="text-[10.5px] text-muted">{sub}</div>
+                  <div className="mt-1 font-mono text-[9.5px] uppercase tracking-[0.06em] tabular-nums text-olive">
+                    {stat}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <Tiny className="mt-2.5">
+              Each incoming synthetic trade is evaluated, its evidence event is saved locally, and
+              crossings raise an in-app alert — the same flow a broker connects to a live feed.
+            </Tiny>
           </Card>
 
           {alertFrame ? (

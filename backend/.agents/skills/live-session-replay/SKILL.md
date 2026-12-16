@@ -39,7 +39,7 @@ The story must be deterministic: same fixture, same frames, same fingerprint.
 
 1. Change the fixture or frame logic, keep `REPLAY_BASE_TIME` and `SEED` stable unless the
    story intentionally changes.
-2. Run `npm test`. A failure in `backend/tests/replay.test.ts` means the engine behaviour moved.
+2. Run `cd backend && npm test`. A failure in `backend/tests/replay.test.ts` means the engine behaviour moved.
    Report it; do not edit the expected numbers to make it pass.
 3. Confirm `fingerprint` is stable across two runs (the test already asserts this).
 4. If a trade is added or removed, update `backend/docs/demo-script.md` "What the live session
@@ -58,6 +58,6 @@ The story must be deterministic: same fixture, same frames, same fingerprint.
 ## Verify
 
 ```bash
-npm test
-npm run typecheck
+cd backend && npm test
+cd backend && npm run typecheck
 ```

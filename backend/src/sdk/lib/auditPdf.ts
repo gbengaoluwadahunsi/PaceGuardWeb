@@ -5,6 +5,15 @@ const PAGE_HEIGHT = 842;
 const MARGIN = 44;
 const CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
 
+const CURRENCY_SYMBOL: Record<string, string> = {
+  USD: '$',
+  EUR: 'EUR ',
+  GBP: 'GBP ',
+  MYR: 'RM ',
+  NGN: 'NGN ',
+  JPY: 'JPY ',
+};
+
 function ascii(text: string): string {
   return text
     .normalize('NFKD')
@@ -48,6 +57,18 @@ function wrap(text: string, size: number, width = CONTENT_WIDTH): string[] {
   return out;
 }
 
+function pad(value: string, width: number): string {
+  const v = ascii(value);
+  if (v.length > width) return v.slice(0, width - 1) + '~';
+  return v + ' '.repeat(width - v.length);
+}
+
+function padLeft(value: string, width: number): string {
+  const v = ascii(value);
+  if (v.length > width) return v.slice(0, width - 1) + '~';
+  return ' '.repeat(width - v.length) + v;
+}
+
 class PdfLayout {
   private pages: string[][] = [];
   private current: string[] = [];
@@ -72,26 +93,31 @@ class PdfLayout {
   }
 
   private line(x1: number, y1: number, x2: number, y2: number, grey = 0): void {
-    this.raw(
-      `0.6 w ${grey} G ${x1} ${y1} m ${x2} ${y2} l S 0 G`
-    );
+    this.raw(`0.6 w ${grey} G ${x1} ${y1} m ${x2} ${y2} l S 0 G`);
   }
 
   text(
     value: string,
-    opts: { size?: number; bold?: boolean; indent?: number; width?: number; gap?: number } = {}
+    opts: {
+      size?: number;
+      bold?: boolean;
+      mono?: boolean;
+      indent?: number;
+      width?: number;
+      gap?: number;
+    } = {}
   ): void {
     const size = opts.size ?? 9.5;
-    const bold = opts.bold ?? false;
     const indent = opts.indent ?? 0;
     const width = opts.width ?? CONTENT_WIDTH - indent;
     const lineHeight = size * 1.35;
+    const font = opts.mono ? 3 : opts.bold ? 2 : 1;
     const lines = wrap(value, size, width);
     for (const line of lines) {
       this.ensure(lineHeight);
       if (line) {
         this.raw(
-          `BT /F${bold ? 2 : 1} ${size} Tf ${MARGIN + indent} ${this.y.toFixed(2)} Td (${pdfString(line)}) Tj ET`
+          `BT /F${font} ${size} Tf ${MARGIN + indent} ${this.y.toFixed(2)} Td (${pdfString(line)}) Tj ET`
         );
       }
       this.y -= lineHeight;
@@ -99,17 +125,31 @@ class PdfLayout {
     if (opts.gap) this.y -= opts.gap;
   }
 
+  kv(label: string, value: string, indent = 10): void {
+    const labelWidth = 34;
+    this.ensure(12);
+    this.raw(
+      `BT /F1 9 Tf ${MARGIN + indent} ${this.y.toFixed(2)} Td (${pdfString(pad(label, labelWidth))}) Tj ET`
+    );
+    this.raw(
+      `BT /F2 9 Tf ${MARGIN + indent + labelWidth * 4.5} ${this.y.toFixed(2)} Td (${pdfString(value)}) Tj ET`
+    );
+    this.y -= 12.2;
+  }
+
   heading(value: string): void {
-    this.ensure(34);
+    this.ensure(40);
     this.text(value, { size: 18, bold: true, gap: 2 });
     this.line(MARGIN, this.y + 3, PAGE_WIDTH - MARGIN, this.y + 3, 0.7);
-    this.y -= 8;
+    this.y -= 10;
   }
 
   section(value: string): void {
-    this.ensure(26);
-    this.y -= 4;
+    this.ensure(28);
+    this.y -= 5;
     this.text(value, { size: 11.5, bold: true, gap: 1 });
+    this.line(MARGIN, this.y + 1, PAGE_WIDTH - MARGIN, this.y + 1, 0.82);
+    this.y -= 7;
   }
 
   rule(): void {
@@ -125,19 +165,26 @@ class PdfLayout {
     const pageRefs: string[] = [];
     for (let i = 0; i < pageCount; i++) {
       pageRefs.push(`${6 + i * 2} 0 R`);
+      this.pages[i].push(
+        `BT /F1 7.5 Tf ${MARGIN} ${MARGIN / 2} Td (PaceGuard - read-only audit report - page ${i + 1} of ${pageCount}) Tj ET`
+      );
+      this.pages[i].push(
+        `BT /F1 7.5 Tf ${PAGE_WIDTH - MARGIN - 72} ${MARGIN / 2} Td (SIMULATED DATA) Tj ET`
+      );
     }
     objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
     objects[2] = `<< /Type /Pages /Kids [${pageRefs.join(' ')}] /Count ${pageCount} >>`;
     objects[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
     objects[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+    objects[5] = '<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>';
     this.pages.forEach((commands, i) => {
-      const contentId = 5 + i * 2;
-      const pageId = 6 + i * 2;
+      const contentId = 7 + i * 2;
+      const pageId = 8 + i * 2;
       const stream = commands.join('\n');
       objects[contentId] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
       objects[pageId] =
         `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_WIDTH} ${PAGE_HEIGHT}] ` +
-        `/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contentId} 0 R >>`;
+        `/Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents ${contentId} 0 R >>`;
     });
 
     let pdf = '%PDF-1.4\n';
@@ -162,15 +209,24 @@ class PdfLayout {
 }
 
 function money(currency: string, value: number | null): string {
-  if (value == null) return '—';
-  return `${currency} ${Number(value).toFixed(2)}`;
+  if (value == null) return '-';
+  const sym = CURRENCY_SYMBOL[currency] ?? `${currency} `;
+  return `${sym}${Number(value).toFixed(2)}`;
+}
+
+function fmtTs(iso: string | null): string {
+  if (!iso) return '-';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return iso;
+  return d.toISOString().slice(0, 16).replace('T', ' ');
 }
 
 export function buildAuditReportPdf(report: AuditReport): Uint8Array {
   const doc = new PdfLayout();
+  const currency = report.account?.currency || report.summary?.currency || 'USD';
 
   doc.heading('PaceGuard - Broker Audit Report');
-  doc.text(`Report version: ${report.reportVersion}   Generated: ${report.generatedAt}`, {
+  doc.text(`Report version: ${report.reportVersion}   Generated: ${fmtTs(report.generatedAt)}`, {
     size: 9,
     gap: 1,
   });
@@ -184,37 +240,36 @@ export function buildAuditReportPdf(report: AuditReport): Uint8Array {
 
   doc.section('Account');
   if (report.account) {
-    doc.text(`Provider: ${report.account.provider}`);
-    doc.text(`Account ID: ${report.account.accountId}`);
-    doc.text(`Currency: ${report.account.currency}`);
-    doc.text(`Virtual/Demo: ${report.account.isVirtual ? 'YES (Demo)' : 'NO'}`);
-    doc.text(`Last synced: ${report.account.lastSyncedAt ?? '—'}`);
+    doc.kv('Provider', report.account.provider);
+    doc.kv('Account ID', report.account.accountId);
+    doc.kv('Currency', report.account.currency);
+    doc.kv('Virtual / demo', report.account.isVirtual ? 'YES (demo)' : 'NO');
+    doc.kv('Last synced', fmtTs(report.account.lastSyncedAt ?? null));
   } else {
     doc.text('No broker account connected; this report covers local simulated activity.');
   }
 
   doc.section('Engine and scope');
-  doc.text(
-    `Engine: ${report.engine.engineVersion}   Feature: ${report.engine.featureVersion}   Rule: ${report.engine.ruleVersion}`
-  );
-  doc.text(`Data sources: ${report.validation.dataSources}`);
-  doc.text(`Real money accepted: ${report.validation.realMoneyAccepted ? 'yes' : 'no'}`);
-  doc.text(`Benchmark: ${report.validation.benchmark}`);
-  doc.text(`Demo case study: ${report.validation.demoCaseStudy}`);
+  doc.kv('Engine', report.engine.engineVersion);
+  doc.kv('Feature', report.engine.featureVersion);
+  doc.kv('Rule', report.engine.ruleVersion);
+  doc.kv('Real money accepted', report.validation.realMoneyAccepted ? 'yes' : 'no');
+  doc.text(`Data sources: ${report.validation.dataSources}`, { size: 9, indent: 10 });
+  doc.text(`Benchmark: ${report.validation.benchmark}`, { size: 9, indent: 10 });
+  doc.text(`Demo case study: ${report.validation.demoCaseStudy}`, { size: 9, indent: 10 });
 
   doc.section('Trading Constitution');
   const active = report.constitution.active;
   if (active) {
     doc.text(`Active version: v${active.version} - ${active.name}`, { bold: true });
     const c = active.commitments;
-    const currency = report.account?.currency || report.summary?.currency || 'USD';
-    doc.text(`Max stake: ${money(currency, c.maxStake)}`, { indent: 10 });
-    doc.text(`Daily loss limit: ${money(currency, c.dailyLossLimit)}`, { indent: 10 });
-    doc.text(`Max trades per hour: ${c.maxTradesPerHour}`, { indent: 10 });
-    doc.text(`Loss-streak pause: ${c.lossStreak} consecutive losses`, { indent: 10 });
-    doc.text(`Post-loss stake escalation: ${c.stakeRatio}x previous stake`, { indent: 10 });
-    doc.text(`Minimum re-entry after loss: ${c.minReentrySeconds} seconds`, { indent: 10 });
-    doc.text(`Maximum session duration: ${c.maxSessionMinutes} minutes`, { indent: 10 });
+    doc.kv('Max stake', money(currency, c.maxStake));
+    doc.kv('Daily loss limit', money(currency, c.dailyLossLimit));
+    doc.kv('Max trades per hour', String(c.maxTradesPerHour));
+    doc.kv('Loss-streak pause', `${c.lossStreak} consecutive losses`);
+    doc.kv('Post-loss escalation', `${c.stakeRatio}x previous stake`);
+    doc.kv('Min re-entry after loss', `${c.minReentrySeconds} seconds`);
+    doc.kv('Max session duration', `${c.maxSessionMinutes} minutes`);
   } else {
     doc.text('No active Constitution.');
   }
@@ -229,17 +284,17 @@ export function buildAuditReportPdf(report: AuditReport): Uint8Array {
 
   doc.section('Behavioural summary');
   if (report.summary) {
-    doc.text(`Behavioural state: ${report.summary.behaviouralState}`);
-    doc.text(
-      `Risk breaches: ${report.summary.breachCount}   Triggered insights: ${report.summary.triggeredCount}   Evaluated: ${report.summary.evaluatedCount}`
+    doc.kv('Behavioural state', report.summary.behaviouralState);
+    doc.kv('Risk breaches', String(report.summary.breachCount));
+    doc.kv('Triggered insights', String(report.summary.triggeredCount));
+    doc.kv('Evaluated rules', String(report.summary.evaluatedCount));
+    doc.kv(
+      'Adherence rate',
+      report.summary.adherenceRate == null
+        ? '-'
+        : `${Math.round(report.summary.adherenceRate * 100)}%`
     );
-    doc.text(
-      `Adherence rate: ${
-        report.summary.adherenceRate == null
-          ? '—'
-          : Math.round(report.summary.adherenceRate * 100) + '%'
-      }   Session: ${report.summary.sessionId ?? '—'}`
-    );
+    doc.kv('Session', report.summary.sessionId ?? '-');
   } else {
     doc.text('No analysis snapshot yet.');
   }
@@ -247,24 +302,31 @@ export function buildAuditReportPdf(report: AuditReport): Uint8Array {
   doc.section(`Sessions (${report.sessions.length})`);
   for (const s of report.sessions) {
     doc.text(
-      `${s.id} | ${s.source} | ${s.tradeCount} trades | net ${money(s.currency, s.netProfit)} | ${s.eventCount} events | ${s.simulated ? 'SIMULATED' : 'DEMO'} | rules: ${
+      `${pad(s.id, 24)} ${pad(s.source, 12)} ${padLeft(String(s.tradeCount), 3)} trades  net ${padLeft(
+        money(s.currency, s.netProfit),
+        10
+      )}  ${padLeft(String(s.eventCount), 3)} events  ${s.simulated ? 'SIMULATED' : 'DEMO'}  rules: ${
         s.flaggedRules.length ? s.flaggedRules.join(', ') : 'none'
       }`,
-      { size: 8.5, indent: 6 }
+      { size: 8, mono: true, indent: 4 }
     );
   }
 
   doc.section(`Flagged events and evidence (${report.events.length})`);
   for (const e of report.events) {
     doc.text(
-      `${e.detectedAt ?? '—'} | ${e.ruleId} | ${e.severity} | rule ${e.ruleVersion} | ${e.simulated ? 'SIMULATED' : 'DEMO'} | contract v${e.constitutionVersion ?? '—'}`,
+      `${fmtTs(e.detectedAt)} | ${e.ruleId} | ${e.severity} | rule ${e.ruleVersion} | ${
+        e.simulated ? 'SIMULATED' : 'DEMO'
+      } | contract v${e.constitutionVersion ?? '-'}`,
       { size: 9, bold: true }
     );
     if (e.title) doc.text(e.title, { size: 9, indent: 8 });
     if (e.message) doc.text(e.message, { size: 9, indent: 8 });
     for (const item of e.evidence) {
       doc.text(
-        `- ${item.metric}: ${item.observedValue ?? '—'} ${item.unit} vs ${item.comparisonValue ?? 'n/a'} ${item.unit}${item.explanation ? ' - ' + item.explanation : ''}`,
+        `- ${item.metric}: ${item.observedValue ?? '-'} ${item.unit} (limit ${item.comparisonValue ?? 'n/a'} ${item.unit})${
+          item.explanation ? ' - ' + item.explanation : ''
+        }`,
         { size: 8.5, indent: 14 }
       );
     }
@@ -275,10 +337,20 @@ export function buildAuditReportPdf(report: AuditReport): Uint8Array {
   }
 
   doc.section(`Trade ledger (${report.trades.length})`);
+  doc.text(
+    `${pad('TRADE ID', 26)} ${pad('OPENED (UTC)', 17)} ${padLeft('STAKE', 9)} ${padLeft('PROFIT', 10)} ${pad(
+      'OUTCOME',
+      8
+    )} ${pad('SOURCE', 10)}`,
+    { size: 7.5, bold: true, mono: true }
+  );
   for (const t of report.trades) {
     doc.text(
-      `${t.id} | ${t.openedAt} | stake ${t.stake} | profit ${t.profit} ${t.currency} | ${t.outcome} | ${t.simulated ? 'SIMULATED' : 'DEMO'} | ${t.provider} ${t.providerContractId}`,
-      { size: 8, indent: 6 }
+      `${pad(t.id, 26)} ${pad(fmtTs(t.openedAt), 17)} ${padLeft(money(t.currency, t.stake), 9)} ${padLeft(
+        money(t.currency, t.profit),
+        10
+      )} ${pad(t.outcome, 8)} ${pad(t.simulated ? 'SIMULATED' : 'DEMO', 10)}`,
+      { size: 7.5, mono: true }
     );
   }
 

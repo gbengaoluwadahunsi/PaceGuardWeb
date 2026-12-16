@@ -52,7 +52,7 @@ flag without its numbers.
 ## Verify
 
 ```bash
-npm test
-npm run typecheck
+cd backend && npm test
+cd backend && npm run typecheck
 ```
 

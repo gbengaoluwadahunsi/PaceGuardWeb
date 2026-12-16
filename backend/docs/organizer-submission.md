@@ -30,6 +30,6 @@ PaceGuard lets a trader write a Trading Constitution, then compares their own tr
 
 ## Current status
 
-- Web app (React + Vite + TypeScript) is the current demo; `npm test` is green (49 tests, 11 files) and `npm run typecheck` passes.
+- Web app (React + Vite + TypeScript) is the current demo; `cd backend && npm test` is green (66 tests, 15 files) and `npm run typecheck` passes.
 - Guided demo, Constitution, evidence, broker audit export, local persistence and API code are implemented.
 - The demo app uses labelled synthetic closed-trade sessions only; no live account is required.

@@ -36,7 +36,7 @@ in the current demo build.
 
 ## Commands
 
-`backend` is excluded from the root Vitest config. Run its own suite:
+Run the `backend` package suite from its own folder:
 
 ```bash
 cd backend

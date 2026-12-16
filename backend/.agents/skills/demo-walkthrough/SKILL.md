@@ -40,7 +40,7 @@ tests, scaffolding); the human owns the numbers and the review.
 | 12 | max stake + daily loss + rapid re-entry | -$10.22 |
 | 21 | session duration | -$8.91 |
 
-Scale: about 8 screens, 11 test files, 49 tests, a deterministic engine.
+Scale: about 8 screens, 15 test files, 66 tests, a deterministic engine.
 
 ## Codex segment
 
@@ -48,7 +48,7 @@ Scale: about 8 screens, 11 test files, 49 tests, a deterministic engine.
 2. Beat 2: open `backend/tests/daily-loss.test.ts` and show "groups by the profile timezone, not
    UTC". A daily limit needs a day; whose day is it? 23:30 UTC is 07:30 in Kuala Lumpur.
 3. Beat 3: ask Codex to add the exact -$8.00 / -$8.01 boundary test for
-   `daily_loss_limit` in `backend/src/sdk/engine`. Show prompt -> diff -> read it -> `npm test`
+   `daily_loss_limit` in `backend/src/sdk/engine`. Show prompt -> diff -> read it -> `cd backend && npm test`
    green.
 4. Close on `backend/tests/replay.test.ts`: it pins the demo trades and figures.
 
@@ -58,7 +58,7 @@ and timezone grouping, not the exact boundary). Rehearse it; do not fake it.
 ## Before stage
 
 - Leave Home on the live-session start screen.
-- Run `npm test`; expect 49 passing tests in 11 files.
+- Run `cd backend && npm test`; expect 66 passing tests in 15 files.
 - Have a screen recording as a fallback for venue Wi-Fi.
 - Open the repo with the Codex extension, `backend/tests/daily-loss.test.ts` in a tab.
 - Notifications off, brightness up, mirroring on.

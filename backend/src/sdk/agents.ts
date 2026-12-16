@@ -107,11 +107,7 @@ function finding(
   };
 }
 
-function martingaleAgent(
-  session: Trade[],
-  config: AgentConfig,
-  currency: string
-): AgentFinding {
+function martingaleAgent(session: Trade[], config: AgentConfig): AgentFinding {
   let bestSteps = 0;
   let bestChain: Trade[] = [];
   let chain: Trade[] = [];
@@ -166,7 +162,6 @@ function givebackAgent(
   let running = 0;
   let peak = 0;
   let peakAt = -1;
-  let peakTradeId = '';
   let maxDrawdown = 0;
   let maxFrom: Trade | null = null;
   let maxTo: Trade | null = null;
@@ -178,7 +173,6 @@ function givebackAgent(
     if (running > peak) {
       peak = running;
       peakAt = i;
-      peakTradeId = t.id;
     } else if (peak > 0) {
       const drawdown = peak - running;
       if (drawdown > maxDrawdown) {
@@ -219,11 +213,7 @@ function givebackAgent(
   );
 }
 
-function burstAgent(
-  session: Trade[],
-  config: AgentConfig,
-  currency: string
-): AgentFinding {
+function burstAgent(session: Trade[], config: AgentConfig): AgentFinding {
   const windowMs = config.burstWindowMinutes * 60000;
   let maxCount = 0;
   let maxSlice: Trade[] = [];
@@ -345,9 +335,9 @@ export function runDeterministicAgents(
   return {
     version: AGENT_VERSION,
     findings: [
-      martingaleAgent(session, config, currency),
+      martingaleAgent(session, config),
       givebackAgent(session, config, currency),
-      burstAgent(session, config, currency),
+      burstAgent(session, config),
       postBreachAgent(input, session, config, currency),
     ],
   };
