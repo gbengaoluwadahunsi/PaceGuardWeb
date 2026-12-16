@@ -1,0 +1,17 @@
+{
+  "synthetic": {
+    "simulated": true,
+    "traders": 300,
+    "hazard": 0.025,
+    "tolerance_trades": 2,
+    "change_points": 4156,
+    "true_boundaries": 2774,
+    "precision": 0.49278152069297404,
+    "recall": 0.738284066330209,
+    "random_precision": 0.15615976900866219,
+    "random_recall": 0.2339581831290555,
+    "median_detection_delay_trades": 2.0,
+    "timeline_trader": "T054"
+  },
+  "real": null
+}

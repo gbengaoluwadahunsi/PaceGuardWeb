@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+.env.*.local
+*.log
+npm-debug.*
+.DS_Store
+__pycache__/
+
+# large third-party design skill kept local only (35 MB)
+.agents/skills/design-taste-frontend/
+
+# research: generated datasets (regenerate with npm run research:data) and private real exports
+research/data/

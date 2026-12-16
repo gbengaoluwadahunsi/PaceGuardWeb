@@ -1,0 +1,360 @@
+{
+  "simulated": true,
+  "split_traders": {
+    "train": 180,
+    "val": 60,
+    "test": 60
+  },
+  "test_trades": 17168,
+  "test_episode_share": 0.1342031686859273,
+  "matched_far_target_from_val": 7.7722970270630585,
+  "detectors": {
+    "PaceGuard rules": {
+      "episode_recall": 0.8611111111111112,
+      "alert_precision": 0.26051475204017577,
+      "false_alerts_per_100_steady": 7.92518837459634,
+      "alerts": 1593.0,
+      "ci95": {
+        "episode_recall": [
+          0.8139516543173648,
+          0.9056049213943951
+        ],
+        "alert_precision": [
+          0.22376295720159176,
+          0.2969210205999723
+        ],
+        "false_alerts_per_100_steady": [
+          7.391307076440323,
+          8.547980745368877
+        ]
+      },
+      "median_ttd_trades": 1.0,
+      "median_ttd_seconds": 105.41650000000001,
+      "recall_by_intensity": {
+        "subtle": 0.81,
+        "moderate": 0.875,
+        "severe": 0.9
+      },
+      "recall_by_dim": {
+        "pace": 0.8623853211009175,
+        "stake": 0.9121951219512195,
+        "extend": 0.8786407766990292
+      },
+      "episodes": 288
+    },
+    "PaceGuard rules, re-armed alerts (variant)": {
+      "episode_recall": 0.9305555555555556,
+      "alert_precision": 0.29569093610698366,
+      "false_alerts_per_100_steady": 9.566738428417654,
+      "alerts": 2019.0,
+      "ci95": {
+        "episode_recall": [
+          0.9050805779383162,
+          0.9573701618867615
+        ],
+        "alert_precision": [
+          0.261023288973384,
+          0.32917496257656875
+        ],
+        "false_alerts_per_100_steady": [
+          8.83342362678706,
+          10.422540903320012
+        ]
+      },
+      "median_ttd_trades": 1.0,
+      "median_ttd_seconds": 56.6,
+      "recall_by_intensity": {
+        "subtle": 0.88,
+        "moderate": 0.9318181818181818,
+        "severe": 0.98
+      },
+      "recall_by_dim": {
+        "pace": 0.9403669724770642,
+        "stake": 0.9707317073170731,
+        "extend": 0.9466019417475728
+      },
+      "episodes": 288
+    },
+    "Random (rules' alert rate)": {
+      "episode_recall": 0.5243055555555556,
+      "alert_precision": 0.1359039190897598,
+      "false_alerts_per_100_steady": 9.196716899892357,
+      "alerts": 1582.0,
+      "ci95": {
+        "episode_recall": [
+          0.4598441507200631,
+          0.5896619945422972
+        ],
+        "alert_precision": [
+          0.11024518054326853,
+          0.16362729109715082
+        ],
+        "false_alerts_per_100_steady": [
+          8.748800649407867,
+          9.637703012271288
+        ]
+      },
+      "median_ttd_trades": 2.0,
+      "median_ttd_seconds": 268.597,
+      "recall_by_intensity": {
+        "subtle": 0.58,
+        "moderate": 0.5681818181818182,
+        "severe": 0.43
+      },
+      "recall_by_dim": {
+        "pace": 0.5412844036697247,
+        "stake": 0.5121951219512195,
+        "extend": 0.5388349514563107
+      },
+      "episodes": 288
+    },
+    "Windowed MLP @ matched FAR": {
+      "episode_recall": 0.8923611111111112,
+      "alert_precision": 0.3713927227101631,
+      "false_alerts_per_100_steady": 3.3705597416576962,
+      "alerts": 797.0,
+      "ci95": {
+        "episode_recall": [
+          0.8596422697368421,
+          0.9228454415954416
+        ],
+        "alert_precision": [
+          0.31940773469238815,
+          0.42001099611901677
+        ],
+        "false_alerts_per_100_steady": [
+          3.0418655591724653,
+          3.7346815882812288
+        ]
+      },
+      "median_ttd_trades": 1.0,
+      "median_ttd_seconds": 105.522,
+      "recall_by_intensity": {
+        "subtle": 0.85,
+        "moderate": 0.8977272727272727,
+        "severe": 0.93
+      },
+      "recall_by_dim": {
+        "pace": 0.8990825688073395,
+        "stake": 0.9121951219512195,
+        "extend": 0.8932038834951457
+      },
+      "episodes": 288,
+      "threshold": 0.23548456602833065
+    },
+    "Windowed MLP @ best val F1": {
+      "episode_recall": 0.8333333333333334,
+      "alert_precision": 0.8778877887788779,
+      "false_alerts_per_100_steady": 0.24892357373519913,
+      "alerts": 303.0,
+      "ci95": {
+        "episode_recall": [
+          0.7876712328767124,
+          0.8790064917289117
+        ],
+        "alert_precision": [
+          0.8256475153295861,
+          0.9206547619047618
+        ],
+        "false_alerts_per_100_steady": [
+          0.16296793729250408,
+          0.34877908444703287
+        ]
+      },
+      "median_ttd_trades": 2.0,
+      "median_ttd_seconds": 193.038,
+      "recall_by_intensity": {
+        "subtle": 0.71,
+        "moderate": 0.8295454545454546,
+        "severe": 0.96
+      },
+      "recall_by_dim": {
+        "pace": 0.8577981651376146,
+        "stake": 0.9414634146341463,
+        "extend": 0.8252427184466019
+      },
+      "episodes": 288,
+      "threshold": 0.8843351572540589
+    },
+    "Gaussian HMM @ matched FAR": {
+      "episode_recall": 0.7638888888888888,
+      "alert_precision": 0.21428571428571427,
+      "false_alerts_per_100_steady": 5.846340150699677,
+      "alerts": 1106.0,
+      "ci95": {
+        "episode_recall": [
+          0.7239701754385964,
+          0.8
+        ],
+        "alert_precision": [
+          0.1782988025083536,
+          0.25865213850357294
+        ],
+        "false_alerts_per_100_steady": [
+          4.699081658372709,
+          6.967045960798732
+        ]
+      },
+      "median_ttd_trades": 1.0,
+      "median_ttd_seconds": 63.3065,
+      "recall_by_intensity": {
+        "subtle": 0.7,
+        "moderate": 0.75,
+        "severe": 0.84
+      },
+      "recall_by_dim": {
+        "pace": 0.7889908256880734,
+        "stake": 0.848780487804878,
+        "extend": 0.7475728155339806
+      },
+      "episodes": 288,
+      "threshold": 0.06308508778567559
+    },
+    "Gaussian HMM @ best val F1": {
+      "episode_recall": 0.5833333333333334,
+      "alert_precision": 0.809322033898305,
+      "false_alerts_per_100_steady": 0.3027448869752422,
+      "alerts": 236.0,
+      "ci95": {
+        "episode_recall": [
+          0.523943844594276,
+          0.6410256410256411
+        ],
+        "alert_precision": [
+          0.7293460754332314,
+          0.8875098094170403
+        ],
+        "false_alerts_per_100_steady": [
+          0.17778159743170646,
+          0.44052615382578514
+        ]
+      },
+      "median_ttd_trades": 3.0,
+      "median_ttd_seconds": 339.93600000000004,
+      "recall_by_intensity": {
+        "subtle": 0.4,
+        "moderate": 0.5795454545454546,
+        "severe": 0.77
+      },
+      "recall_by_dim": {
+        "pace": 0.5871559633027523,
+        "stake": 0.7609756097560976,
+        "extend": 0.5679611650485437
+      },
+      "episodes": 288,
+      "threshold": 0.9993208848018775
+    }
+  },
+  "missed_with_commitment_already_breached": {
+    "missed": 40,
+    "already_breached": 35
+  },
+  "random_false_alerts_preceding_onset_5": 0.09806835066864784,
+  "ablation": {
+    "max_stake": {
+      "alone": {
+        "episode_recall": 0.4791666666666667,
+        "alert_precision": 0.4,
+        "false_alerts_per_100_steady": 1.3926264800861141,
+        "alerts": 345.0
+      },
+      "all_minus_this": {
+        "episode_recall": 0.8159722222222222,
+        "alert_precision": 0.24660471765546818,
+        "false_alerts_per_100_steady": 7.090958019375673,
+        "alerts": 1399.0
+      },
+      "false_alerts_preceding_onset_5": 0.12560386473429952
+    },
+    "daily_loss_limit": {
+      "alone": {
+        "episode_recall": 0.2326388888888889,
+        "alert_precision": 0.3101851851851852,
+        "false_alerts_per_100_steady": 1.002421959095802,
+        "alerts": 216.0
+      },
+      "all_minus_this": {
+        "episode_recall": 0.8368055555555556,
+        "alert_precision": 0.25639204545454547,
+        "false_alerts_per_100_steady": 7.043864370290635,
+        "alerts": 1408.0
+      },
+      "false_alerts_preceding_onset_5": 0.12751677852348994
+    },
+    "trade_frequency": {
+      "alone": {
+        "episode_recall": 0.013888888888888888,
+        "alert_precision": 0.8,
+        "false_alerts_per_100_steady": 0.006727664155005382,
+        "alerts": 5.0
+      },
+      "all_minus_this": {
+        "episode_recall": 0.8576388888888888,
+        "alert_precision": 0.258816120906801,
+        "false_alerts_per_100_steady": 7.918460710441335,
+        "alerts": 1588.0
+      },
+      "false_alerts_preceding_onset_5": 0.0
+    },
+    "loss_streak_pause": {
+      "alone": {
+        "episode_recall": 0.16666666666666666,
+        "alert_precision": 0.10278372591006424,
+        "false_alerts_per_100_steady": 2.818891280947255,
+        "alerts": 467.0
+      },
+      "all_minus_this": {
+        "episode_recall": 0.8472222222222222,
+        "alert_precision": 0.33192923336141533,
+        "false_alerts_per_100_steady": 5.335037674919268,
+        "alerts": 1187.0
+      },
+      "false_alerts_preceding_onset_5": 0.16467780429594273
+    },
+    "post_loss_stake_escalation": {
+      "alone": {
+        "episode_recall": 0.4548611111111111,
+        "alert_precision": 0.40809968847352024,
+        "false_alerts_per_100_steady": 1.2782561894510227,
+        "alerts": 321.0
+      },
+      "all_minus_this": {
+        "episode_recall": 0.8229166666666666,
+        "alert_precision": 0.2512110726643599,
+        "false_alerts_per_100_steady": 7.279332615715823,
+        "alerts": 1445.0
+      },
+      "false_alerts_preceding_onset_5": 0.12631578947368421
+    },
+    "rapid_re_entry": {
+      "alone": {
+        "episode_recall": 0.46875,
+        "alert_precision": 0.3479381443298969,
+        "false_alerts_per_100_steady": 1.7020990312163617,
+        "alerts": 388.0
+      },
+      "all_minus_this": {
+        "episode_recall": 0.7118055555555556,
+        "alert_precision": 0.2537080405932865,
+        "false_alerts_per_100_steady": 6.431646932185146,
+        "alerts": 1281.0
+      },
+      "false_alerts_preceding_onset_5": 0.10276679841897234
+    },
+    "extended_session": {
+      "alone": {
+        "episode_recall": 0.0625,
+        "alert_precision": 0.16071428571428573,
+        "false_alerts_per_100_steady": 0.6324004305705059,
+        "alerts": 112.0
+      },
+      "all_minus_this": {
+        "episode_recall": 0.8368055555555556,
+        "alert_precision": 0.26783310901749663,
+        "false_alerts_per_100_steady": 7.3196986006458555,
+        "alerts": 1486.0
+      },
+      "false_alerts_preceding_onset_5": 0.09574468085106383
+    }
+  }
+}

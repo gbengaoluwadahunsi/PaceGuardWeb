@@ -1,0 +1,96 @@
+<!--
+Sync Impact Report
+- Version change: 3.1.0 -> 3.2.0 (synthetic-only demo scope)
+- Previous version change: 2.1.0 → 3.0.0
+- Modified principles: I. Mobile-First, Local-First → I. Browser-First, Local-First.
+  The shipped demonstrator is now a React + Vite web app under `frontend/`; the original
+  React Native + Expo plan is superseded. Local-first, optional backend, and read-only
+  integrations are unchanged.
+- Modified sections: Technical Constraints (stack, state/storage, environment prefixes,
+  removed the Maestro E2E claim; the current repo has no Maestro flows).
+- Added sections: Agent Skills (`backend/.agents/skills/`) as the spec-driven delivery surface.
+- Removed sections: none
+- Templates requiring updates: none (plan/spec/tasks templates remain compatible)
+-->
+
+# PaceGuard Constitution
+
+## Core Principles
+
+### I. Browser-First, Local-First
+The demonstrator MUST be a React + Vite + TypeScript web app under `frontend/`. The core
+behavioural loop MUST work without a backend: local persistence is the default and the
+simulator must run entirely in the browser. A minimal Fastify API under `backend` is
+permitted for server-side routes and the commitment parser module; it MUST NOT be required
+for the demo flow. The demo app uses labelled synthetic data only and does not connect live
+broker accounts. The original React Native + Expo plan is
+superseded by this principle.
+
+### II. Determinism and Testability
+The behavioural engine MUST be deterministic and pure: the same ordered input events and
+engine version MUST produce the same features, evaluations and evidence. Engine code MUST
+NOT depend on the UI, the DOM, timers or network access, so it can be unit tested in
+isolation.
+
+### III. Evidence Before Interpretation
+Every behavioural signal MUST be traceable to observable events, a named rule, a versioned
+threshold and a comparison window. The product describes observable behaviour and its
+uncertainty. It MUST NOT infer emotion, diagnose a clinical condition, predict a loss, or
+claim to measure brain activity.
+
+### IV. User Agency
+PaceGuard surfaces evidence and offers reflection and voluntary pauses. It MUST NOT place,
+block, or recommend trades, and MUST NOT use shame, urgency, loss aversion or manipulative
+streak mechanics to drive engagement.
+
+### V. Accessibility and Performance
+Screens MUST use accessible labels/roles where needed, provide sufficient touch targets, be
+usable with screen readers, and meet WCAG 2.1 AA colour contrast (including on the dark
+theme). The app MUST remain responsive at common mobile widths and avoid unnecessary
+rendering or large bundle bloat.
+
+## Technical Constraints
+
+- Stack: React 19 + Vite 6 + TypeScript. Navigation via react-router-dom.
+- State: Zustand with `localStorage` persistence (local-only demo build).
+- Trusted API: Fastify + TypeScript under `backend` for minimal server-side routes
+  (health + commitment parser module).
+- No secrets or service-role keys in source or client bundles; anything named `VITE_*`
+  or `EXPO_PUBLIC_*` is public and must never hold a server secret.
+- Exported audit records are deterministic, versioned and labelled when simulated.
+- Financial values are handled as decimal-safe numbers/strings; never rely on raw float
+  arithmetic for money display.
+- Simulated data MUST be labelled as simulated everywhere it appears.
+- Live broker account ingestion is out of scope for the current demo build.
+
+## Design Tooling
+
+- The visual direction is a calm, editorial dark forest-green system with olive and gold
+  accents. Status is never conveyed by colour alone.
+
+## Agent Skills
+
+- `backend/.agents/skills/<feature>/SKILL.md` is the delivery surface for every feature. Each
+  skill MUST name its real paths, its boundary tests and its verification commands.
+- `spec-driven-feature` is the entry point: specify → plan → tasks → implement, with a
+  review gate at each transition and a constitution check before implementation.
+- Skills MUST NOT weaken these principles. If a skill and this constitution disagree, the
+  constitution wins and the skill is wrong.
+- Validate skill metadata with `npm run skills:validate` before committing.
+
+## Development Workflow
+
+- Each feature starts with a spec, then a plan, then tasks, following
+  `backend/.agents/skills/spec-driven-feature/SKILL.md`.
+- Keep commits small and descriptive.
+- A change is complete only when it satisfies the principles above, `npm test` and
+  `npm run typecheck` pass, and the affected flow has no console errors in the browser.
+
+## Governance
+
+This constitution supersedes other project practices. Amendments require updating this
+file, bumping the version (MAJOR for removed/redefined principles, MINOR for additions,
+PATCH for clarifications), and noting the change in the Sync Impact Report. All specs and
+plans MUST be checked against these principles; any added complexity MUST be justified.
+
+**Version**: 3.2.0 | **Ratified**: 2026-11-26 | **Last Amended**: 2026-12-16
