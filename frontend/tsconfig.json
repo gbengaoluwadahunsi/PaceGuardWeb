@@ -18,7 +18,8 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@sdk/*": ["../backend/src/sdk/*"]
+      "@sdk/*": ["../backend/src/sdk/*"],
+      "zod": ["./node_modules/zod"]
     },
     "types": ["vite/client"]
   },

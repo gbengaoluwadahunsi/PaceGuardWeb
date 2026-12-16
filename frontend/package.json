@@ -15,7 +15,6 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/manrope": "^5.1.1",
     "lucide-react": "^0.468.0",
-    "paceguard-web": "file:..",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.1.1",
