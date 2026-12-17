@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
-  Compass,
+  FlaskConical,
   Home,
   Moon,
   Play,
+  Scale,
   ShieldCheck,
   Sun,
   User,
@@ -24,7 +25,8 @@ const NAV: Array<{
 }> = [
   { to: '/home', label: 'Home', icon: Home, end: true },
   { to: '/constitution', label: 'Constitution', icon: ShieldCheck },
-  { to: '/why', label: 'Why PaceGuard', icon: Compass, mobileHide: true },
+  { to: '/approach', label: 'Determinism', icon: Scale, mobileHide: true },
+  { to: '/lab', label: 'Tamper lab', icon: FlaskConical, mobileHide: true },
   { to: '/profile', label: 'Profile', icon: User },
 ];
 

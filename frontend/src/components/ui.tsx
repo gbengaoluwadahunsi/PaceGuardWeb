@@ -5,8 +5,7 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
-import { ArrowLeft, type LucideIcon } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { type LucideIcon } from 'lucide-react';
 import { cn } from '../lib/cn';
 import type { BadgeTone } from '@sdk/lib/format';
 
@@ -312,19 +311,6 @@ export function Button({
   );
 }
 
-export function BackButton({ label = 'Back' }: { label?: string }) {
-  const navigate = useNavigate();
-  return (
-    <button
-      onClick={() => navigate(-1)}
-      className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-muted transition hover:text-ink"
-    >
-      <ArrowLeft className="h-4 w-4" />
-      {label}
-    </button>
-  );
-}
-
 /* ---------------------------------------------------------------- page bits */
 
 export function PageHeader({
@@ -400,24 +386,6 @@ export function Stat({
         {value}
       </div>
       {sub ? <Tiny className="mt-1.5">{sub}</Tiny> : null}
-    </div>
-  );
-}
-
-export function MetricLine({ k, v }: { k: string; v: ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-4 border-b border-line py-2.5 last:border-b-0">
-      <span className="text-[12.5px] text-muted">{k}</span>
-      <span className="text-right text-[13px] font-semibold tabular-nums text-ink">{v}</span>
-    </div>
-  );
-}
-
-export function Fact({ k, v }: { k: string; v: string }) {
-  return (
-    <div className="min-w-[130px] flex-1 rounded-lg border border-line bg-panel2/60 p-3">
-      <Eyebrow>{k}</Eyebrow>
-      <div className="mt-1 text-[13px] font-semibold tabular-nums text-ink">{v}</div>
     </div>
   );
 }
@@ -572,52 +540,6 @@ export function SwitchRow({
 
 /* ---------------------------------------------------------------- progress */
 
-export function Meter({ pct }: { pct: number }) {
-  return (
-    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-[2px] bg-panel3">
-      <div
-        className="h-full rounded-[2px] bg-olive transition-all"
-        style={{ width: `${Math.max(0, Math.min(100, pct))}%` }}
-      />
-    </div>
-  );
-}
-
-export function ProgressRing({
-  progress,
-  size = 96,
-  stroke = 8,
-  children,
-}: {
-  progress: number;
-  size?: number;
-  stroke?: number;
-  children?: ReactNode;
-}) {
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-  const clamped = Math.max(0, Math.min(1, progress));
-  return (
-    <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-panel3)" strokeWidth={stroke} />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke="var(--color-olive)"
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - clamped)}
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>
-    </div>
-  );
-}
-
 export function Stepper({
   step,
   labels,
@@ -661,42 +583,3 @@ export function Stepper({
   );
 }
 
-export function Segmented<T extends string>({
-  options,
-  value,
-  onChange,
-  full = false,
-}: {
-  options: Array<{ value: T; label: string }>;
-  value: T;
-  onChange: (next: T) => void;
-  full?: boolean;
-}) {
-  return (
-    <div
-      className={cn(
-        'inline-flex rounded-xl border border-line bg-panel3/80 p-1',
-        full && 'flex w-full'
-      )}
-    >
-      {options.map((opt) => {
-        const on = opt.value === value;
-        return (
-          <button
-            key={opt.value}
-            onClick={() => onChange(opt.value)}
-            className={cn(
-              'rounded-lg px-3.5 py-1.5 text-[12.5px] font-semibold transition duration-150',
-              full && 'flex-1',
-              on
-                ? 'bg-panel text-ink shadow-[0_1px_3px_rgba(0,0,0,0.12)]'
-                : 'text-muted hover:text-ink'
-            )}
-          >
-            {opt.label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}

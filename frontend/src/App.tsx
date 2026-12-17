@@ -12,6 +12,8 @@ import { useStore } from './core/store/useStore';
 import Landing from './screens/Landing';
 import Home from './screens/Home';
 import WhyPaceGuard from './screens/WhyPaceGuard';
+import Approach from './screens/Approach';
+import TamperLab from './screens/TamperLab';
 import Demo from './screens/Demo';
 import Constitution from './screens/Constitution';
 import ConstitutionBuild from './screens/ConstitutionBuild';
@@ -47,14 +49,6 @@ function ShellLayout() {
   );
 }
 
-function WhyLayout() {
-  return (
-    <AppShell>
-      <WhyPaceGuard />
-    </AppShell>
-  );
-}
-
 export default function App() {
   const hydrated = useStore((s) => s.hydrated);
   const init = useStore((s) => s.init);
@@ -70,8 +64,10 @@ export default function App() {
       <ScrollTop />
       <Routes>
         <Route path="/" element={<Landing />} />
-        <Route path="/why" element={<WhyLayout />} />
         <Route element={<ShellLayout />}>
+          <Route path="/why" element={<WhyPaceGuard />} />
+          <Route path="/approach" element={<Approach />} />
+          <Route path="/lab" element={<TamperLab />} />
           <Route path="/home" element={<Home />} />
           <Route path="/demo" element={<Demo />} />
           <Route path="/constitution" element={<Constitution />} />

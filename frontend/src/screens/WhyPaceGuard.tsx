@@ -6,6 +6,7 @@ import {
   Cpu,
   Lock,
   Play,
+  Scale,
   ShieldCheck,
   Sparkles,
   TrendingDown,
@@ -200,6 +201,16 @@ export default function WhyPaceGuard() {
             floor, requires exact math — not an LLM or classifier guessing probabilities. Same inputs
             and Constitution always yield the exact same evidence and fingerprint.
           </Body>
+          <Row className="mt-4">
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={Scale}
+              onClick={() => navigate('/approach')}
+            >
+              Compare deterministic vs probabilistic
+            </Button>
+          </Row>
         </Card>
 
         <Card>
