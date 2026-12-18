@@ -5,7 +5,7 @@
 **Speaker:** Gbenga Oluwadahunsi, PhD, Applied ML / AI Engineer
 **One line:** PaceGuard checks trades against written risk limits, trade by trade, and shows the evidence: a mirror for the trader, an audit trail for the broker. It never places, blocks or recommends a trade.
 
-> **Angle for this room.** Talk as an applied ML engineer, not as a developer walking through features. The story has three parts: what I shipped with Codex, how I tested whether it needed a model, and what that test found. The headline is that **I built the eval before the model, and the eval found a product bug instead.** The Codex build story stays (the organiser asked for it), but it is now one slide, not the whole talk.
+> **Angle for this room.** Talk as an applied ML engineer, not as a developer walking through features. The story has three parts: what I shipped with Codex, how I tested it, and what the test found. The headline is that **the eval found a product fix — re-arming — not a new feature.** The Codex build story stays (the organiser asked for it), but it is now one slide, not the whole talk.
 
 ## Before you go on stage
 
@@ -20,15 +20,15 @@
 
 | Time | Slide / screen | Say |
 |---|---|---|
-| 0:00–0:20 | **1 · Title** | "I'm Gbenga, an applied ML and AI engineer with a PhD in biomedicine. Research training is why this product is evidence-first. PaceGuard is a read-only guardrail app for traders, and for the brokers who must show regulators they watch for risky trading. Five minutes: what I shipped with Codex, how I tested whether it needed a model, and what that test found." |
+| 0:00–0:20 | **1 · Title** | "I'm Gbenga, an applied ML and AI engineer with a PhD in biomedicine. Research training is why this product is evidence-first. PaceGuard is a read-only guardrail app for traders, and for the brokers who must show regulators they watch for risky trading. Five minutes: what I shipped with Codex, how I tested it, and what the test found." |
 | 0:20–0:55 | **2 · The problem** | "Traders write limits before a session; the plan slips during it. Regulators now ask brokers to show they watch for this. PaceGuard never places, blocks or recommends. It shows the exact trade where a written limit was crossed, with the evidence: the observed value, the limit, the window, the rule version. That's a record a broker can hand a regulator." |
 | 0:55–1:40 | **3 · What shipped**, then **live demo** (40s) | "10 screens, seven commitments plus four patterns, 66 tests, a deterministic engine." Switch to the app: **Start session → skip to end**. At **trade 12**: "Three limits cross at once: a $2.60 stake against $2, the daily loss, and a re-entry 12 seconds after a loss." **Open the evidence → What if you'd paused?** "Stopping at the first flag, trade 9, ends at −$4.32. That's arithmetic on trades that happened, not a prediction." Back to slides. |
-| 1:40–2:35 | **4 · Rules vs a neural net** | "The obvious question for an AI engineer: should this be a model? So I built the evaluation before the model. On 300 simulated traders, the deterministic rules caught 93% of labelled breach episodes with zero training labels. A neural net caught 89% and needed 180 labelled traders. It did raise fewer false alerts, 3.4 versus 9.6 per 100 steady trades — I say that honestly. Re-arming lifted the rules from 86% to 93%. All simulated, and the slide says so." |
-| 2:35–3:35 | **5 · Why rules, not a model** | "Why keep the rules? Three reasons. Real traders have no labels — the neural net learned from simulated labels only. Evidence must name the rule: 'stake $2.60 against your $2.00 limit, trade 12' is something a trader or regulator can act on; a score of 0.78 is not. And exact behaviour repeats: $2.00 holds, $2.01 trips, same inputs give the same verdict and fingerprint. The neural net stays as the benchmark; it never enters the risk path." |
+| 1:40–2:35 | **4 · How I validated it** | "How do I know it works? I simulated 300 traders whose risky episodes come from a hidden state my rules never see, so they can't grade themselves. Sixty held out. The rules caught 93% of simulated breach episodes, with zero training labels. Re-arming lifted the catch rate from 86% to 93%. All simulated, and the slide says so." |
+| 2:35–3:35 | **5 · Why deterministic rules** | "Why rules, not guesses? Evidence names the rule: 'stake $2.60 against your $2.00 limit, trade 12' is something a trader or regulator can act on. It's exact and repeatable: $2.00 holds, $2.01 trips, same inputs give the same verdict and fingerprint. It works from day one — no training data. And it's read-only by design: it never places, blocks or recommends a trade." |
 | 3:35–4:30 | **6 · Built with Codex** | "Four moves. Constrain first: the agent read the same non-negotiables I did. Durable context: the Agent Skills, including the benchmark and the parser, so it stopped relearning the repo. Tests as the boundary: 66 of them; one pins every number in the demo you just saw. And the risk path stayed mine. One example: a *daily* loss limit sounds trivial until you ask whose day it is. 23:30 UTC is already 07:30 the next morning in Kuala Lumpur. I asked the agent to list the edge cases for a per-day total across timezones, and that was one of them. I own the numbers and the review; the agent owns the breadth." |
 | 4:30–5:00 | **7 · Close** | "PaceGuard never places, blocks or recommends a trade. It's a mirror for the trader and an audit trail for the broker. The evaluation is in the repo under `backend/research/`, labelled simulated. The app is on the QR code. Start with `backend/.agents/skills/spec-driven-feature`. Thank you." |
 
-**If you run long:** cut the "What if you'd paused?" beat in the demo, and drop the MLP and HMM numbers on slide 4. **Do not cut slide 5.** It is the point of the talk.
+**If you run long:** cut the "What if you'd paused?" beat in the demo, and skip the benchmark stats on slide 4. **Do not cut slide 5.** It is the point of the talk.
 
 **If the live demo fails:** play the walkthrough video for 30 seconds, or stay on slide 3 and point at the screenshot. Trade 12 is visible on slide 1.
 
@@ -40,11 +40,8 @@ All benchmark numbers are from **simulated** traders. Source: `backend/research/
 |---|---|---|---|
 | PaceGuard rules | 86.1% (81.4–90.6%) | 26.1% | 7.9 |
 | Rules, re-armed alerts (variant) | 93.1% (90.5–95.7%) | 29.6% | 9.6 |
-| Windowed MLP | 89.2% (86.0–92.3%) | 37.1% | 3.4 |
-| Gaussian HMM | 76.4% (72.4–80.0%) | 21.4% | 5.9 |
 | Random alerts | 52.4% | 13.6% | 9.2 |
 
-- **Change points (BOCPD, no labels):** 49% precision vs 16% for random, 74% recall vs 23%, median delay 2 trades.
 - **Ablation:** dropping rapid re-entry costs 15 points of recall, the most of any rule. The loss-streak rule alone has 10% precision, below the 13% base rate.
 - **What the live session proves** (pinned by `backend/tests/replay.test.ts`):
 
@@ -60,8 +57,6 @@ All benchmark numbers are from **simulated** traders. Source: `backend/research/
 Keep the answers short; this is a meetup, not a judging panel.
 
 **"Simulated data? How do you know it says anything about real traders?"** — It doesn't prove the real numbers. It tests the *method*: the episodes come from a hidden state the rules never see, so the benchmark can't flatter them. Real validation needs labelled real sessions. My own Demo account has 12 trades, which is too few. The next step is 150 to 300 demo trades with the breaches written down before I look at the results.
-
-**"The MLP had more recall and fewer false alerts. Why not ship it?"** ? Because it was trained on labels that exist only in the simulator. Real traders don't come with labelled episodes, and the rules need none. A model in the risk path also has to explain each flag to a regulator; "the threshold was $2 and the stake was $2.60" does that, a score doesn't. The model stays as the yardstick the rules are measured against.
 
 **"Have you shipped the re-armed alerts?"** — Yes. The app now re-arms alerts: it alerts again whenever a commitment goes from clear to breached. That lifts simulated recall from 86.1% to 93.1%, at 9.6 instead of 7.9 false alerts per 100 steady trades. The eval made the trade-off visible, and I took it.
 
@@ -88,4 +83,4 @@ Prompt to give Codex in the repo:
 - Read-only: PaceGuard never places, blocks, delays or recommends trades.
 - It describes observable behaviour; it does not infer emotion, diagnose or predict outcomes.
 - It never silently mixes simulated trades with real account trades.
-- No model is in the risk path. The learned models live in `backend/research/` as a benchmark; the LLM parser only proposes commitments for the trader to confirm.
+- No model is in the risk path. The engine is exact comparisons against the trader's own limits; the LLM parser only proposes commitments for the trader to confirm.
